@@ -194,6 +194,7 @@ button:disabled{opacity:.6}
   <button class="retour" data-va="cadre">Retour</button>
   <h1>Changer les photos</h1>
   <p>Touchez une photo pour l'ajouter ou l'enlever des collages.</p>
+  <p id="aucune" class="alerte" role="alert" hidden>Aucune photo avec tous les yeux ouverts. Choisissez vous-même.</p>
   <button id="fini" data-va="cadre"></button>
   <div id="grille"></div>
 </main>
@@ -437,36 +438,55 @@ function chargeVisages(){
       {baseOptions:{modelAssetPath:dossier+'face.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:8,outputFaceBlendshapes:true,minFaceDetectionConfidence:.5});
   })().catch(e=>{detecteur=null;throw e});
 }
-// Le détecteur rate les petits visages : on regarde l'image entière, puis des morceaux agrandis
+const indices=(r,n)=>{const b={};for(const s of r.faceBlendshapes[n]?.categories||[])b[s.categoryName]=s.score;return{ferme:Math.max(b.eyeBlinkLeft??1,b.eyeBlinkRight??1),sourire:((b.mouthSmileLeft||0)+(b.mouthSmileRight||0))/2}};
+// 1. On cherche les visages dans l'image entière puis dans des morceaux agrandis (le détecteur rate les petits)
+// 2. On revient sur chaque visage en gros plan, à deux échelles, pour juger les yeux : le pire des deux avis compte
 function visages(det,im){
   const W=im.naturalWidth,H=im.naturalHeight,c=Math.min(W,H),zones=[[0,0,W,H]],l=[];
-  if(W>H*1.15)zones.push([0,0,c,c],[(W-c)/2,0,c,c],[W-c,0,c,c]);else if(H>W*1.15)zones.push([0,0,c,c],[0,(H-c)/2,c,c]);
-  const q=c*.6;zones.push([W*.5-q,H*.45-q/2,q,q],[W*.5,H*.45-q/2,q,q]);
+  if(W>H*1.15)zones.push([0,0,c,c],[(W-c)/2,0,c,c],[W-c,0,c,c]);else if(H>W*1.15)zones.push([0,0,c,c],[0,(H-c)/2,c,c],[0,H-c,c,c]);
+  const q=c*.5,nx=Math.ceil(W/q*1.25),ny=Math.ceil(H/q*1.25);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)zones.push([(W-q)*i/Math.max(1,nx-1),(H-q)*j/Math.max(1,ny-1),q,q]);
   for(const [i,[zx,zy,zw,zh]] of zones.entries()){
-    if(i&&l.some(f=>f.w*f.h>.03))break; // visages déjà bien vus
+    if(i&&l.some(f=>f.w>.17))break; // portrait : les visages qui comptent sont déjà vus
     const k=Math.min(1,768/Math.max(zw,zh)),t=toile(Math.round(zw*k),Math.round(zh*k));t.x.drawImage(im,zx,zy,zw,zh,0,0,t.c.width,t.c.height);
-    const r=det.detect(t.c);
-    r.faceLandmarks.forEach((pts,n)=>{
+    for(const pts of det.detect(t.c).faceLandmarks){
       let x0=1,y0=1,x1=0,y1=0;for(const a of pts){x0=Math.min(x0,a.x);x1=Math.max(x1,a.x);y0=Math.min(y0,a.y);y1=Math.max(y1,a.y)}
-      const f={x:(zx+x0*zw)/W,y:(zy+y0*zh)/H,w:(x1-x0)*zw/W,h:(y1-y0)*zh/H},b={};for(const s of r.faceBlendshapes[n]?.categories||[])b[s.categoryName]=s.score;
-      if(l.some(g=>Math.abs(g.x+g.w/2-f.x-f.w/2)<Math.max(f.w,g.w)*.6&&Math.abs(g.y+g.h/2-f.y-f.h/2)<Math.max(f.h,g.h)*.6))return;
-      f.sourire=((b.mouthSmileLeft||0)+(b.mouthSmileRight||0))/2;f.ferme=Math.min(b.eyeBlinkLeft||0,b.eyeBlinkRight||0);l.push(f);
-    });
+      const f={x:(zx+x0*zw)/W,y:(zy+y0*zh)/H,w:(x1-x0)*zw/W,h:(y1-y0)*zh/H};
+      if(!l.some(g=>Math.abs(g.x+g.w/2-f.x-f.w/2)<Math.max(f.w,g.w)*.6&&Math.abs(g.y+g.h/2-f.y-f.h/2)<Math.max(f.h,g.h)*.6))l.push(f);
+    }
+    t.c.width=t.c.height=0;
   }
-  return l;
+  // Les passants au loin ne comptent pas
+  const grand=Math.max(0,...l.map(f=>f.w)),t=toile(512,512),v=[];t.x.imageSmoothingQuality='high';
+  for(const f of l){
+    if(f.w<grand*.35||f.w<.015)continue;const avis=[];
+    for(const z of [1.7,3.2]){
+      const c=Math.max(f.w*W,f.h*H)*z,k=512/c;t.x.fillStyle='#888';t.x.fillRect(0,0,512,512);
+      t.x.drawImage(im,((c/2)-(f.x+f.w/2)*W)*k,((c/2)-(f.y+f.h/2)*H)*k,W*k,H*k);
+      const r=det.detect(t.c);let m=-1,md=.2;r.faceLandmarks.forEach((p,n)=>{const e=Math.hypot(p[1].x-.5,p[1].y-.5);if(e<md){md=e;m=n}});
+      if(m>=0)avis.push(indices(r,m));
+    }
+    if(!avis.length)continue; // pas confirmé en gros plan : ce n'était pas un visage
+    f.sourire=avis.reduce((a,x)=>a+x.sourire,0)/avis.length;
+    f.ferme=Math.max(...avis.map(x=>x.ferme))-.15*f.sourire; // un sourire plisse un peu les yeux
+    v.push(f);
+  }
+  return v;
 }
 
 /* ---------- Tri ---------- */
 let lot=[],style='';
 const FLOU=30;
+// Seuils réglés sur 1 500 visages étiquetés. Une photo n'est retenue d'office que si TOUS les visages ont les yeux bien ouverts
+const OUVERT=.25,FERME=.38;
 // Note de 0 à 1 environ : netteté, lumière, puis sourires et yeux ouverts s'il y a du monde
 function note(p){
   const net=Math.min(1,Math.max(0,Math.log(p.net/FLOU)/Math.log(30))),lum=1-Math.min(1,Math.max(0,Math.abs(p.lum-120)-45)/75);
-  let n=.35*net+.15*lum;
+  let n=.25*net+.12*lum;
   const v=p.visages||[];
   if(v.length){
     const S=v.reduce((a,f)=>a+Math.sqrt(f.w*f.h),0),m=g=>v.reduce((a,f)=>a+g(f)*Math.sqrt(f.w*f.h),0)/S;
-    n+=.22+.32*m(f=>Math.min(1,f.sourire/.6))-.55*m(f=>Math.min(1,Math.max(0,f.ferme-.2*f.sourire-.48)/.17)); // un sourire plisse les yeux, ce n'est pas un défaut
+    n+=.3+.45*m(f=>Math.min(1,f.sourire/.6));
   }else n+=.25;
   const r=Math.max(p.w/p.h,p.h/p.w);if(r>1.95)n-=.4; // captures d'écran, panoramas
   return n;
@@ -475,12 +495,18 @@ function note(p){
 const combien=n=>n<=4?n:Math.max(4,Math.min(30,Math.round(n*(n<=60?.25:Math.max(.15,.25-(n-60)*.0007)))));
 function trie(){
   lot.sort((a,b)=>a.date-b.date||a.nom.localeCompare(b.nom,'fr',{numeric:true}));
-  for(const p of lot){p.garde=false;p.note=note(p);p.ecart=p.net<FLOU||/screenshot|capture/i.test(p.nom)}
+  for(const p of lot){
+    p.garde=false;p.note=note(p);const f=Math.max(0,...(p.visages||[]).map(f=>f.ferme));
+    p.motif=f>=FERME?'Yeux fermés':f>=OUVERT?'Yeux peu ouverts':p.net<FLOU?'Floue':/screenshot|capture/i.test(p.nom)?'Capture':!p.visages?'Non vérifiée':'';
+    p.ecart=!!p.motif;
+  }
   // Rafales : une seule photo par série, la mieux notée
   const series=[];
   for(const p of lot){if(p.ecart)continue;const s=series.slice(-25).find(s=>s.some(q=>proches(p,q)));s?s.push(p):series.push([p])}
   let reste=series.map(s=>s.reduce((a,b)=>b.note>a.note?b:a));
-  if(!reste.length)reste=[...lot]; // tout est flou : on fait avec
+  for(const s of series)for(const p of s)if(!reste.includes(p))p.motif='En double';
+  // Tout est écarté : une photo floue vaut mieux que rien, des yeux fermés jamais
+  if(!reste.length)reste=lot.filter(p=>p.motif==='Floue');
   // On prend la meilleure, puis la meilleure qui ne ressemble pas aux précédentes
   const pris=[],but=combien(lot.length);
   while(pris.length<but&&reste.length){
@@ -497,14 +523,15 @@ $('fichiers').onchange=async e=>{
   dit($('soucis'),'');lot.forEach(p=>{URL.revokeObjectURL(p.url);URL.revokeObjectURL(p.mini)});lot=[];style='';occupe=true;montre();
   $('avance').textContent='Préparation…';$('barre').firstChild.style.width='0';
   let rates=0,veille,det=null;try{veille=await navigator.wakeLock?.request('screen')}catch{}
-  // Sans la détection (pas d'internet la première fois), le tri continue sur la netteté
+  // Sans vérification des yeux, pas de tri : mieux vaut réessayer que garder des yeux fermés
   try{det=await Promise.race([chargeVisages(),new Promise((_,n)=>setTimeout(()=>n(Error('lent')),9e4))])}catch{}
+  if(!det){veille?.release?.();occupe=false;dit($('soucis'),'La vérification des yeux n\'a pas pu se charger. Connectez-vous au Wi-Fi, puis réessayez.');va('photos');return}
   for(let i=0;i<fs.length;i++){
     $('avance').textContent=`Photo ${i+1} sur ${fs.length}`;$('barre').firstChild.style.width=(i+1)/fs.length*100+'%';
     await new Promise(r=>setTimeout(r));
     try{
       const f=fs[i],d=await datePrise(f),im=await charge(f),a=analyse(im);
-      if(det&&a.net>=FLOU)try{a.visages=visages(det,im)}catch{}
+      if(det)try{a.visages=visages(det,im)}catch{}
       const reduit=async(M,q)=>{const k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),t=toile(Math.round(im.naturalWidth*k),Math.round(im.naturalHeight*k));t.x.drawImage(im,0,0,t.c.width,t.c.height);const b=await enBlob(t.c,q),r={b,w:t.c.width,h:t.c.height};t.c.width=t.c.height=0;return r};
       const G=await reduit(1800,.88),m=await reduit(480,.8);libere(im);
       lot.push({...a,nom:f.name,date:d||new Date(f.lastModified),sure:!!d,w:G.w,h:G.h,url:URL.createObjectURL(G.b),mini:URL.createObjectURL(m.b)});
@@ -515,10 +542,10 @@ $('fichiers').onchange=async e=>{
   va(lot.length?'cadre':'photos');
 };
 function dessineChoix(){
-  const fini=()=>{const n=lot.filter(p=>p.garde).length;$('fini').textContent=n?`C'est bon (${pl(n,'photo')})`:'Choisissez au moins une photo';$('fini').disabled=!n};
+  const fini=()=>{const n=lot.filter(p=>p.garde).length;$('fini').textContent=n?`C'est bon (${pl(n,'photo')})`:'Choisissez au moins une photo';$('fini').disabled=!n;$('aucune').hidden=!!n||lot.some(p=>!p.motif)};
   $('grille').replaceChildren(...lot.map((p,k)=>{
     const b=document.createElement('button'),i=new Image,s=document.createElement('span');i.src=p.mini;i.loading='lazy';i.alt='Photo '+(k+1);b.append(i,s);
-    const maj=()=>{b.className=p.garde?'oui':'';s.textContent=p.garde?'Choisie':'Ajouter';b.ariaPressed=p.garde};
+    const maj=()=>{b.className=p.garde?'oui':'';s.textContent=p.garde?'Choisie':p.motif||'Ajouter';b.ariaPressed=p.garde};
     b.onclick=()=>{p.garde=!p.garde;maj();fini()};maj();return b}));
   fini();
 }
@@ -632,6 +659,7 @@ async function dessineCadres(){
   const moi=++passe,gs=groupes(),n=lot.filter(p=>p.garde).length;
   if(!gs.length){va('choix');return}
   $('bilan').textContent=`${pl(n,'photo')} ${n>1?'choisies':'choisie'} sur ${lot.length}, pour ${pl(gs.length,'collage')}.`;
+  const f=lot.filter(p=>p.motif==='Yeux fermés'||p.motif==='Yeux peu ouverts').length;if(f)$('bilan').textContent+=` ${pl(f,'photo')} ${f>1?'écartées':'écartée'} pour les yeux fermés.`;
   const bs=Object.entries(CADRES).map(([k,c])=>{const b=document.createElement('button'),t=document.createElement('canvas');t.width=4;t.height=5;b.append(t,c.nom);b.onclick=()=>{style=k;va('collages')};return[k,b]});
   $('cadres').replaceChildren(...bs.map(x=>x[1]));await polices();
   for(const [k,b] of bs){if(moi!==passe)return;try{b.firstChild.replaceWith(await compose(k,gs[0],1,480))}catch{}}
