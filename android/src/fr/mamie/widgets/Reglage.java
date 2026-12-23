@@ -24,7 +24,7 @@ public class Reglage extends Activity {
         texte(l, "1. Autoriser les contacts, pour lancer les appels WhatsApp.", 20);
         contacts = bouton(l, "Autoriser les contacts", () -> requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 1));
         texte(l, "2. Ajouter les widgets. Si rien ne se passe : appui long sur l'écran d'accueil, Widgets, puis « Widgets Mamie ».", 20);
-        Object[][] w = {{"Appeler", Widgets.Appeler.class}, {"Mon bus", Widgets.Bus.class}, {"Mon courrier", Widgets.Courrier.class}, {"Tri photos", Widgets.Photos.class}, {"Galerie", Widgets.Galerie.class}};
+        Object[][] w = {{"Appeler", Widgets.Appeler.class}, {"Mon bus", Widgets.Bus.class}, {"Scan", Widgets.Courrier.class}, {"Tri photos", Widgets.Photos.class}, {"Galerie", Widgets.Galerie.class}};
         for (Object[] x : w) bouton(l, "Ajouter « " + x[0] + " »", () -> {
             AppWidgetManager m = getSystemService(AppWidgetManager.class);
             if (!m.isRequestPinAppWidgetSupported() || !m.requestPinAppWidget(new ComponentName(this, (Class<?>) x[1]), null, null))
