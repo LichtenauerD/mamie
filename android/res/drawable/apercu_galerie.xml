@@ -1,0 +1,1 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@drawable/fond_galerie" android:width="180dp" android:height="100dp"/><item android:drawable="@drawable/ic_galerie" android:gravity="center" android:width="64dp" android:height="64dp"/></layer-list>

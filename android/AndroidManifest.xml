@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.mamie.widgets" android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+  <uses-permission android:name="android.permission.READ_CONTACTS"/>
+  <queries>
+    <package android:name="com.whatsapp"/>
+    <package android:name="com.android.chrome"/>
+    <package android:name="com.miui.gallery"/>
+    <intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https"/></intent>
+    <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.APP_GALLERY"/></intent>
+  </queries>
+  <application android:label="Widgets Mamie" android:icon="@mipmap/icone" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
+    <activity android:name=".Reglage" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+    <activity android:name=".Ouvrir" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="" android:excludeFromRecents="true"/>
+    <activity android:name=".Appel" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="" android:excludeFromRecents="true">
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="mamie" android:host="appel"/></intent-filter>
+    </activity>
+    <receiver android:name=".Widgets$Appeler" android:label="Mamie : Appeler" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_appeler"/></receiver>
+    <receiver android:name=".Widgets$Bus" android:label="Mamie : Mon bus" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_bus"/></receiver>
+    <receiver android:name=".Widgets$Courrier" android:label="Mamie : Mon courrier" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_courrier"/></receiver>
+    <receiver android:name=".Widgets$Photos" android:label="Mamie : Tri photos" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_photos"/></receiver>
+    <receiver android:name=".Widgets$Galerie" android:label="Mamie : Galerie" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_galerie"/></receiver>
+  </application>
+</manifest>
