@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mamie</title>
 <!-- Le navigateur bloque tout envoi de données ailleurs que vers Mistral (résumé du courrier) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.mistral.ai; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.mistral.ai; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mamie">
@@ -14,7 +14,7 @@
 <link rel="icon" href="icone-512.png">
 <link rel="apple-touch-icon" href="icone-512.png">
 <meta name="theme-color" content="#1d0b36">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@700&family=Playfair+Display:wght@700&display=swap">
 <style>
 /* Aubergine très sombre + aplats lavande : contraste supérieur à 7 partout, texte jamais sous 20px */
 :root{color-scheme:dark;--fond:#1d0b36;--texte:#fff;--nuit:#1d0b36;--lavande:#dcc8ff;--violet:#bda0ff;--lilas:#f6cfff;--gris:#3a1d63}
@@ -44,7 +44,8 @@ label.b{position:relative}label.b input{position:absolute;inset:0;opacity:0;widt
 .visage img,.visage b{width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;font-size:96px;background:#fff}
 #barre{height:44px;border:3px solid #fff;border-radius:14px;overflow:hidden}#barre i{display:block;height:100%;width:0;background:var(--lavande)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#photo{width:100%;height:56dvh;object-fit:contain;background:#12061f}
+#cadres{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}#cadres button{padding:0 0 12px;flex-direction:column;gap:10px;font-size:25px;overflow:hidden}#cadres canvas{width:100%;display:block}
+#planches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}#planches img{width:100%;display:block;border-radius:10px;aspect-ratio:4/5;background:var(--gris)}
 #grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 #grille button{padding:0;flex-direction:column;gap:0;overflow:hidden;font-size:22px;background:var(--gris);color:#fff;border:3px solid var(--violet);justify-content:flex-start}
 #grille img{width:100%;aspect-ratio:1;object-fit:cover}#grille span{padding:10px}
@@ -57,9 +58,10 @@ label.b{position:relative}label.b input{position:absolute;inset:0;opacity:0;widt
 @media(min-width:700px){body{font-size:27px}main{max-width:1240px;padding-inline:36px;gap:24px}h1{font-size:60px}h2{font-size:46px}button,.b{font-size:36px;min-height:104px}.gros{font-size:60px}.retour{font-size:32px;min-height:76px}.petit{font-size:25px}
 #accueil{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr 1fr}#accueil .entete{grid-column:1/-1}#accueil .gros{flex-direction:column;justify-content:center;text-align:center;font-size:56px}#accueil .gros svg{width:120px;height:120px}.entete svg{height:110px}
 .gros span{font-size:34px!important}#bus .blanc{font-size:50px!important}#visages{grid-template-columns:repeat(auto-fit,minmax(230px,300px))}.visage{font-size:42px}#grille{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-.dans{font-size:54px}.fiche{font-size:34px}.fiche b{font-size:42px}#suite div{font-size:34px}#suite b{font-size:76px}#suite small{font-size:32px}.champ{font-size:30px}.champ input,.champ select{font-size:34px}#photo{height:62dvh}}
+.dans{font-size:54px}.fiche{font-size:34px}.fiche b{font-size:42px}#suite div{font-size:34px}#suite b{font-size:76px}#suite small{font-size:32px}.champ{font-size:30px}.champ input,.champ select{font-size:34px}#cadres{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}#cadres button{font-size:32px}}
 @media(min-width:1000px) and (orientation:landscape){#bus,#rentrer{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr auto}#bus .retour,#rentrer .retour{justify-self:start}#bus>:not(.gros),#rentrer>:not(.gros),#bus>.blanc{grid-column:1/-1}
 #busFiche{grid-template-columns:1fr 1.2fr;column-gap:36px;align-items:start}#busFiche .info{grid-column:2;grid-row:1/5}#suite{grid-template-columns:1fr 1fr}}
+button:disabled{opacity:.6}
 @media(max-width:380px){button,.b{font-size:24px;padding:14px}h1{font-size:36px}.gros{font-size:38px}}
 </style>
 </head>
@@ -158,11 +160,11 @@ label.b{position:relative}label.b input{position:absolute;inset:0;opacity:0;widt
 
 <main id="photos" hidden>
   <button class="retour" data-va="accueil">Retour</button>
-  <h1>Mes photos</h1>
-  <p>Choisissez toutes les photos du voyage. Le tri et l'album se font tout seuls. Aucune photo n'est effacée du téléphone.</p>
+  <h1>Trier mes photos</h1>
+  <p>Choisissez les photos de la semaine. Les plus belles deviennent des collages. Rien n'est effacé du téléphone.</p>
   <label class="b gros"><span>Choisir les photos</span><input id="fichiers" type="file" accept="image/*" multiple></label>
-  <button id="reprendre" class="sec" data-va="resultat" hidden>Revoir le dernier tri</button>
-  <p id="soucis" role="alert" hidden></p>
+  <button id="reprendre" class="sec" data-va="cadre" hidden>Revoir mes derniers collages</button>
+  <p id="soucis" class="alerte" role="alert" hidden></p>
 </main>
 
 <main id="travail" hidden>
@@ -172,40 +174,28 @@ label.b{position:relative}label.b input{position:absolute;inset:0;opacity:0;widt
   <p>Gardez cette page ouverte.</p>
 </main>
 
-<main id="resultat" hidden>
+<main id="cadre" hidden>
   <button class="retour" data-va="photos">Retour</button>
-  <h1 id="bilan"></h1>
-  <p id="detail"></p>
-  <button data-va="voir">Voir les photos</button>
-  <button class="bleu" data-va="album">Faire l'album</button>
-  <button class="sec" id="versCote" data-va="cote"></button>
+  <h1>Choisir le cadre</h1>
+  <p id="bilan"></p>
+  <div id="cadres"></div>
+  <button class="sec" data-va="choix">Changer les photos</button>
 </main>
 
-<main id="voir" hidden>
-  <button class="retour" data-va="resultat">Retour</button>
-  <h2 id="jour"></h2>
-  <img id="photo" alt="">
-  <p id="rang" aria-live="polite"></p>
-  <div class="duo"><button id="avant">Avant</button><button id="apres">Après</button></div>
-  <button id="oter" class="sec"></button>
+<main id="collages" hidden>
+  <button class="retour" data-va="cadre">Autre cadre</button>
+  <h1>Mes collages</h1>
+  <button id="enregistrer" disabled>Un instant…</button>
+  <p id="etatPhotos" class="alerte" role="status" hidden></p>
+  <div id="planches"></div>
 </main>
 
-<main id="cote" hidden>
-  <button class="retour" data-va="resultat">Retour</button>
-  <h1>Mises de côté</h1>
-  <p>Touchez une photo pour la garder quand même.</p>
+<main id="choix" hidden>
+  <button class="retour" data-va="cadre">Retour</button>
+  <h1>Changer les photos</h1>
+  <p>Touchez une photo pour l'ajouter ou l'enlever des collages.</p>
+  <button id="fini" data-va="cadre"></button>
   <div id="grille"></div>
-</main>
-
-<main id="album" hidden>
-  <button class="retour" data-va="resultat">Retour</button>
-  <h1>Mon album</h1>
-  <div class="champ"><label for="titre">Titre de l'album</label><input id="titre" value="Mes vacances" maxlength="40"></div>
-  <button id="court">Les 40 plus belles</button>
-  <button id="tout" class="sec"></button>
-  <p id="etatAlbum" role="status" hidden></p>
-  <button id="partager" class="bleu" hidden>Enregistrer ou envoyer</button>
-  <a id="telecharger" class="b bleu" hidden>Enregistrer l'album</a>
 </main>
 
 <script>
@@ -221,11 +211,11 @@ function montre(){
   let id=location.hash.slice(1)||'accueil';
   if(occupe)id='travail';
   else if(!$(id)||id==='travail')id='accueil';
-  else if(['resultat','voir','cote','album'].includes(id)&&!lot.length)id='photos';
+  else if(['cadre','collages','choix'].includes(id)&&!lot.length||id==='collages'&&!style)id='photos';
   else if(id==='horaire'&&!trajet)id='bus';
   else if(id==='lecture'&&!pages.length)id='courrier';
   tais();ecrans.forEach(e=>e.hidden=e.id!==id);scrollTo(0,0);
-  ({appeler:dessineVisages,liste:dessineEdition,resultat:dessineBilan,voir:dessinePhoto,cote:dessineCote,horaire:dessineBus,courrier(){dit($('soucisLettre'),cle()?'':'Il faut d\'abord faire le réglage, en bas de la page.')},album:dessineAlbum,photos(){$('reprendre').hidden=!lot.length}})[id]?.();
+  ({appeler:dessineVisages,liste:dessineEdition,cadre:dessineCadres,collages:dessineCollages,choix:dessineChoix,horaire:dessineBus,courrier(){dit($('soucisLettre'),cle()?'':'Il faut d\'abord faire le réglage, en bas de la page.')},photos(){$('reprendre').hidden=!lot.length}})[id]?.();
 }
 addEventListener('hashchange',montre);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-va]');if(b)va(b.dataset.va)});
@@ -438,103 +428,237 @@ const proches=(a,b)=>{
   return a.sure&&b.sure?(dt<=90e3&&h<=14&&c<22)||(h<=2&&c<4):h<=5&&c<8;
 };
 
+/* ---------- Visages : sourires et yeux ouverts, calculés dans le téléphone ---------- */
+let detecteur;
+function chargeVisages(){
+  return detecteur??=(async()=>{
+    const v=await import('./visages/vision_bundle.mjs'),dossier=new URL('visages/',document.baseURI).href;
+    return v.FaceLandmarker.createFromOptions({wasmLoaderPath:dossier+'vision_wasm_internal.js',wasmBinaryPath:dossier+'vision_wasm_internal.wasm'},
+      {baseOptions:{modelAssetPath:dossier+'face.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:8,outputFaceBlendshapes:true,minFaceDetectionConfidence:.5});
+  })().catch(e=>{detecteur=null;throw e});
+}
+// Le détecteur rate les petits visages : on regarde l'image entière, puis des morceaux agrandis
+function visages(det,im){
+  const W=im.naturalWidth,H=im.naturalHeight,c=Math.min(W,H),zones=[[0,0,W,H]],l=[];
+  if(W>H*1.15)zones.push([0,0,c,c],[(W-c)/2,0,c,c],[W-c,0,c,c]);else if(H>W*1.15)zones.push([0,0,c,c],[0,(H-c)/2,c,c]);
+  const q=c*.6;zones.push([W*.5-q,H*.45-q/2,q,q],[W*.5,H*.45-q/2,q,q]);
+  for(const [i,[zx,zy,zw,zh]] of zones.entries()){
+    if(i&&l.some(f=>f.w*f.h>.03))break; // visages déjà bien vus
+    const k=Math.min(1,768/Math.max(zw,zh)),t=toile(Math.round(zw*k),Math.round(zh*k));t.x.drawImage(im,zx,zy,zw,zh,0,0,t.c.width,t.c.height);
+    const r=det.detect(t.c);
+    r.faceLandmarks.forEach((pts,n)=>{
+      let x0=1,y0=1,x1=0,y1=0;for(const a of pts){x0=Math.min(x0,a.x);x1=Math.max(x1,a.x);y0=Math.min(y0,a.y);y1=Math.max(y1,a.y)}
+      const f={x:(zx+x0*zw)/W,y:(zy+y0*zh)/H,w:(x1-x0)*zw/W,h:(y1-y0)*zh/H},b={};for(const s of r.faceBlendshapes[n]?.categories||[])b[s.categoryName]=s.score;
+      if(l.some(g=>Math.abs(g.x+g.w/2-f.x-f.w/2)<Math.max(f.w,g.w)*.6&&Math.abs(g.y+g.h/2-f.y-f.h/2)<Math.max(f.h,g.h)*.6))return;
+      f.sourire=((b.mouthSmileLeft||0)+(b.mouthSmileRight||0))/2;f.ferme=Math.min(b.eyeBlinkLeft||0,b.eyeBlinkRight||0);l.push(f);
+    });
+  }
+  return l;
+}
+
 /* ---------- Tri ---------- */
-let lot=[],pos=0;
-const gardees=()=>lot.filter(p=>p.garde);
+let lot=[],style='';
+const FLOU=30;
+// Note de 0 à 1 environ : netteté, lumière, puis sourires et yeux ouverts s'il y a du monde
+function note(p){
+  const net=Math.min(1,Math.max(0,Math.log(p.net/FLOU)/Math.log(30))),lum=1-Math.min(1,Math.max(0,Math.abs(p.lum-120)-45)/75);
+  let n=.35*net+.15*lum;
+  const v=p.visages||[];
+  if(v.length){
+    const S=v.reduce((a,f)=>a+Math.sqrt(f.w*f.h),0),m=g=>v.reduce((a,f)=>a+g(f)*Math.sqrt(f.w*f.h),0)/S;
+    n+=.22+.32*m(f=>Math.min(1,f.sourire/.6))-.55*m(f=>Math.min(1,Math.max(0,f.ferme-.2*f.sourire-.48)/.17)); // un sourire plisse les yeux, ce n'est pas un défaut
+  }else n+=.25;
+  const r=Math.max(p.w/p.h,p.h/p.w);if(r>1.95)n-=.4; // captures d'écran, panoramas
+  return n;
+}
+// Combien garder : un quart pour une semaine normale, moins pour les très gros lots
+const combien=n=>n<=4?n:Math.max(4,Math.min(30,Math.round(n*(n<=60?.25:Math.max(.15,.25-(n-60)*.0007)))));
 function trie(){
   lot.sort((a,b)=>a.date-b.date||a.nom.localeCompare(b.nom,'fr',{numeric:true}));
-  for(const p of lot){p.garde=true;p.motif='';if(p.net<FLOU){p.garde=false;p.motif=p.lum<25?'Trop sombre':'Floue'}}
-  // Photos presque identiques : on garde la plus nette de chaque série
+  for(const p of lot){p.garde=false;p.note=note(p);p.ecart=p.net<FLOU||/screenshot|capture/i.test(p.nom)}
+  // Rafales : une seule photo par série, la mieux notée
   const series=[];
-  for(const p of lot){if(!p.garde)continue;const s=series.slice(-25).find(s=>s.some(q=>proches(p,q)));s?s.push(p):series.push([p])}
-  for(const s of series){const m=s.reduce((a,b)=>b.net>a.net?b:a);for(const p of s)if(p!==m){p.garde=false;p.motif='En double'}}
+  for(const p of lot){if(p.ecart)continue;const s=series.slice(-25).find(s=>s.some(q=>proches(p,q)));s?s.push(p):series.push([p])}
+  let reste=series.map(s=>s.reduce((a,b)=>b.note>a.note?b:a));
+  if(!reste.length)reste=[...lot]; // tout est flou : on fait avec
+  // On prend la meilleure, puis la meilleure qui ne ressemble pas aux précédentes
+  const pris=[],but=combien(lot.length);
+  while(pris.length<but&&reste.length){
+    let m=null,mv=-9;
+    for(const p of reste){
+      let pen=0;for(const q of pris){let h=0;for(let i=0;i<64;i++)h+=p.emp[i]^q.emp[i];pen=Math.max(pen,(p.sure&&q.sure?.3*Math.exp(-Math.abs(p.date-q.date)/6e5):0)+.5*Math.max(0,1-h/20))}
+      if(p.note-pen>mv){mv=p.note-pen;m=p}
+    }
+    m.garde=true;pris.push(m);reste.splice(reste.indexOf(m),1);
+  }
 }
-const FLOU=30;
 $('fichiers').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
-  dit($('soucis'),'');lot.forEach(p=>{URL.revokeObjectURL(p.url);URL.revokeObjectURL(p.mini)});lot=[];pos=0;occupe=true;montre();
-  let rates=0,veille;try{veille=await navigator.wakeLock?.request('screen')}catch{}
+  dit($('soucis'),'');lot.forEach(p=>{URL.revokeObjectURL(p.url);URL.revokeObjectURL(p.mini)});lot=[];style='';occupe=true;montre();
+  $('avance').textContent='Préparation…';$('barre').firstChild.style.width='0';
+  let rates=0,veille,det=null;try{veille=await navigator.wakeLock?.request('screen')}catch{}
+  // Sans la détection (pas d'internet la première fois), le tri continue sur la netteté
+  try{det=await Promise.race([chargeVisages(),new Promise((_,n)=>setTimeout(()=>n(Error('lent')),9e4))])}catch{}
   for(let i=0;i<fs.length;i++){
     $('avance').textContent=`Photo ${i+1} sur ${fs.length}`;$('barre').firstChild.style.width=(i+1)/fs.length*100+'%';
+    await new Promise(r=>setTimeout(r));
     try{
       const f=fs[i],d=await datePrise(f),im=await charge(f),a=analyse(im);
+      if(det&&a.net>=FLOU)try{a.visages=visages(det,im)}catch{}
       const reduit=async(M,q)=>{const k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),t=toile(Math.round(im.naturalWidth*k),Math.round(im.naturalHeight*k));t.x.drawImage(im,0,0,t.c.width,t.c.height);const b=await enBlob(t.c,q),r={b,w:t.c.width,h:t.c.height};t.c.width=t.c.height=0;return r};
-      const G=await reduit(1600,.84),m=await reduit(360,.75);libere(im);
-      lot.push({...a,nom:f.name,date:d||new Date(f.lastModified),sure:!!d,blob:G.b,w:G.w,h:G.h,url:URL.createObjectURL(G.b),mini:URL.createObjectURL(m.b)});
+      const G=await reduit(1800,.88),m=await reduit(480,.8);libere(im);
+      lot.push({...a,nom:f.name,date:d||new Date(f.lastModified),sure:!!d,w:G.w,h:G.h,url:URL.createObjectURL(G.b),mini:URL.createObjectURL(m.b)});
     }catch{rates++}
-    if(i%3===0)await new Promise(r=>setTimeout(r));
   }
-  veille?.release?.();trie();occupe=false;pdf=null;
-  if(rates)dit($('soucis'),(rates>1?rates+' photos n\'ont pas pu être ouvertes.':'Une photo n\'a pas pu être ouverte.'));
-  if(lot.length){lot.rates=rates;location.hash==='#resultat'?montre():va('resultat')}else montre();
+  veille?.release?.();if(lot.length)trie();occupe=false;
+  if(rates)dit($('soucis'),rates>1?rates+' photos n\'ont pas pu être ouvertes.':'Une photo n\'a pas pu être ouverte.');
+  va(lot.length?'cadre':'photos');
 };
-function dessineBilan(){
-  const g=gardees().length,n=lot.length-g,c=m=>lot.filter(p=>!p.garde&&p.motif===m).length;
-  $('bilan').textContent=pl(g,'photo')+(g>1?' gardées':' gardée');
-  const l=[[c('En double'),'en double'],[c('Floue'),c('Floue')>1?'floues':'floue'],[c('Trop sombre'),c('Trop sombre')>1?'trop sombres':'trop sombre'],[c('Retirée'),c('Retirée')>1?'retirées':'retirée']].filter(x=>x[0]).map(x=>x.join(' '));
-  $('detail').textContent=(n?'Mises de côté : '+l.join(', ')+'.':'Toutes les photos sont gardées.')+(lot.rates?(lot.rates>1?` ${lot.rates} n'ont pas pu être ouvertes.`:" Une n'a pas pu être ouverte."):'');
-  $('versCote').hidden=!n;$('versCote').textContent=`Voir les mises de côté (${n})`;
+function dessineChoix(){
+  const fini=()=>{const n=lot.filter(p=>p.garde).length;$('fini').textContent=n?`C'est bon (${pl(n,'photo')})`:'Choisissez au moins une photo';$('fini').disabled=!n};
+  $('grille').replaceChildren(...lot.map((p,k)=>{
+    const b=document.createElement('button'),i=new Image,s=document.createElement('span');i.src=p.mini;i.loading='lazy';i.alt='Photo '+(k+1);b.append(i,s);
+    const maj=()=>{b.className=p.garde?'oui':'';s.textContent=p.garde?'Choisie':'Ajouter';b.ariaPressed=p.garde};
+    b.onclick=()=>{p.garde=!p.garde;maj();fini()};maj();return b}));
+  fini();
 }
 
-/* ---------- Voir ---------- */
-const jourDe=d=>{const s=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return s[0].toUpperCase()+s.slice(1)};
-let vue=[];
-function dessinePhoto(){vue=lot.filter(p=>p.garde);pos=Math.min(pos,Math.max(0,vue.length-1));affiche()}
-function affiche(){
-  const p=vue[pos];if(!p){va('resultat');return}
-  $('photo').src=p.url;$('photo').alt='Photo '+(pos+1);$('jour').textContent=jourDe(p.date);
-  $('rang').textContent=`Photo ${pos+1} sur ${vue.length}`;$('oter').textContent=p.garde?'Ne pas garder':'Retirée, toucher pour la remettre';
+/* ---------- Collages ---------- */
+const LC=2160,HC=2700;
+// 3 à 6 photos par collage, dans l'ordre du temps
+function groupes(){
+  const l=lot.filter(p=>p.garde),n=l.length;if(!n)return[];
+  const k=Math.max(Math.ceil(n/6),Math.min(Math.max(1,Math.floor(n/3)),Math.round(n/4.4)));
+  return Array.from({length:k},(_,i)=>l.slice(Math.round(i*n/k),Math.round((i+1)*n/k)));
 }
-const bouge=n=>{if(vue.length){pos=(pos+n+vue.length)%vue.length;affiche()}};
-$('avant').onclick=()=>bouge(-1);$('apres').onclick=()=>bouge(1);
-$('oter').onclick=()=>{const p=vue[pos];p.garde=!p.garde;p.motif=p.garde?'':'Retirée';pdf=null;affiche()};
-addEventListener('keydown',e=>{if(!$('voir').hidden){if(e.key==='ArrowLeft')bouge(-1);if(e.key==='ArrowRight')bouge(1)}});
-function dessineCote(){
-  $('grille').replaceChildren(...lot.filter(p=>!p.garde).map(p=>{
-    const b=document.createElement('button'),i=new Image,s=document.createElement('span');i.src=p.mini;i.loading='lazy';i.alt=jourDe(p.date);b.append(i,s);
-    const maj=()=>{b.className=p.garde?'oui':'';s.textContent=p.garde?'Gardée':p.ancien||p.motif;b.ariaPressed=p.garde};
-    b.onclick=()=>{p.ancien??=p.motif;p.garde=!p.garde;p.motif=p.garde?'':p.ancien;pdf=null;maj()};maj();return b}));
-}
-
-/* ---------- Album PDF ---------- */
-let pdf=null,lien='';
-function dessineAlbum(){
-  const n=gardees().length;$('court').hidden=n<=40;$('tout').hidden=!n;$('tout').className=n<=40?'':'sec';
-  $('tout').textContent=n<=40?'Créer l\'album':`Toutes les photos (${n})`;
-  if(!pdf){$('partager').hidden=$('telecharger').hidden=true;dit($('etatAlbum'),n?'':'Aucune photo gardée pour l\'instant.')}
-}
-// Choix réparti sur tout le voyage : la plus nette de chaque tranche
-const choisit=(l,n)=>l.length<=n?l:Array.from({length:n},(_,i)=>l.slice(i*l.length/n|0,(i+1)*l.length/n|0).reduce((a,b)=>b.net>a.net?b:a));
-const pdfLib=()=>window.jspdf?Promise.resolve():new Promise((ok,non)=>{const s=document.createElement('script');s.src='jspdf.umd.min.js';s.onload=ok;s.onerror=()=>{s.remove();non(Error('reseau'))};document.head.append(s)});
-async function creeAlbum(l){
-  const bs=[$('court'),$('tout')];bs.forEach(b=>b.disabled=true);$('partager').hidden=$('telecharger').hidden=true;
-  try{
-    dit($('etatAlbum'),'L\'album se prépare…');await pdfLib();
-    const W=297,H=210,d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),titre=$('titre').value.trim()||'Mon album';
-    const octets=async p=>new Uint8Array(await p.blob.arrayBuffer());
-    const pose=async(p,x,y,w,h)=>{const k=Math.min(w/p.w,h/p.h),a=p.w*k,b=p.h*k;d.addImage(await octets(p),'JPEG',x+(w-a)/2,y+(h-b)/2,a,b)};
-    const net=l.filter(p=>p.w>p.h),une=(net.length?net:l).reduce((a,b)=>b.net>a.net?b:a);
-    d.setFont('helvetica','bold');d.setFontSize(44);d.setTextColor(74,30,130);
-    const lignes=d.splitTextToSize(titre,W-30);d.text(lignes,W/2,26,{align:'center'});
-    const bas=26+(lignes.length-1)*18;await pose(une,15,bas+10,W-30,H-bas-36);
-    const a=jourDe(l[0].date),z=jourDe(l.at(-1).date);d.setFontSize(20);d.text(a===z?a:`${a} au ${z[0].toLowerCase()+z.slice(1)}`,W/2,H-11,{align:'center'});
-    for(let i=0;i<l.length;){
-      const p=l[i],q=l[i+1],j=jourDe(p.date),deux=q&&p.h>p.w&&q.h>q.w&&jourDe(q.date)===j;
-      d.addPage();d.setFontSize(24);d.text(j,W/2,16,{align:'center'});
-      if(deux){await pose(p,10,23,135,H-31);await pose(q,152,23,135,H-31);i+=2}else{await pose(p,10,23,W-20,H-31);i++}
-      dit($('etatAlbum'),`Photo ${i} sur ${l.length}`);if(i%6<2)await new Promise(r=>setTimeout(r));
+// Mise en page en rangées ou en colonnes : on essaie toutes les coupes et on garde celle qui rogne le moins
+function dispose(ph,W,H,g){
+  const r=ph.map(p=>Math.min(1.8,Math.max(.6,p.w/p.h))),n=r.length;let best=null;
+  const coupe=(reste,l)=>{
+    if(!reste)return essai(l);for(let k=1;k<=Math.min(3,reste);k++)coupe(reste-k,[...l,k]);
+  };
+  const essai=l=>{
+    for(const col of [0,1]){
+      const A=col?H:W,B=col?W:H;let i=0;
+      const nat=l.map(k=>{const s=r.slice(i,i+=k).reduce((a,x)=>a+(col?1/x:x),0);return(A-g*(k-1))/s});
+      const f=(B-g*(l.length-1))/nat.reduce((a,x)=>a+x,0);i=0;let pos=0;const c=[];
+      l.forEach((k,j)=>{
+        const e=nat[j]*f,u=r.slice(i,i+k).map(x=>col?1/x:x),su=u.reduce((a,x)=>a+x,0);let q=0;
+        u.forEach(x=>{const t=(A-g*(k-1))*x/su;c.push(col?{x:pos,y:q,w:e,h:t}:{x:q,y:pos,w:t,h:e});q+=t+g});pos+=e+g;i+=k;
+      });
+      const s=c.map(z=>z.w*z.h),cout=Math.abs(Math.log(f))+.22*Math.log(Math.max(...s)/Math.min(...s))+c.reduce((a,z)=>a+Math.max(0,360-Math.min(z.w,z.h))/200,0);
+      if(!best||cout<best.cout)best={cout,c};
     }
-    const b=d.output('blob'),nom=titre.normalize('NFD').replace(/[^\w ]/g,'').trim()||'album';
-    pdf=new File([b],nom+'.pdf',{type:'application/pdf'});URL.revokeObjectURL(lien);lien=URL.createObjectURL(pdf);
-    const partage=matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[pdf]});
-    $('partager').hidden=!partage;$('telecharger').hidden=!!partage;$('telecharger').href=lien;$('telecharger').download=pdf.name;
-    dit($('etatAlbum'),`L'album est prêt : ${pl(d.getNumberOfPages(),'page')}.`);
-  }catch(e){dit($('etatAlbum'),e.message==='reseau'?'Il faut internet pour créer l\'album. Réessayez.':'L\'album n\'a pas pu être créé. Essayez avec moins de photos.')}
-  bs.forEach(b=>b.disabled=false);
+  };
+  coupe(n,[]);return best.c;
 }
-$('court').onclick=()=>creeAlbum(choisit(gardees(),40));
-$('tout').onclick=()=>creeAlbum(gardees());
-$('partager').onclick=()=>navigator.share({files:[pdf]}).catch(e=>{if(e.name!=='AbortError'){$('partager').hidden=true;$('telecharger').hidden=false}});
+// Remplit la case en gardant les visages dans le cadre
+function remplit(x,im,p,z){
+  const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(z.w/iw,z.h/ih),sw=z.w/k,sh=z.h/k,v=p.visages||[];
+  let cx=.5,cy=.46;
+  if(v.length){const a=Math.min(...v.map(f=>f.x)),b=Math.max(...v.map(f=>f.x+f.w)),c=Math.min(...v.map(f=>f.y-f.h*.35)),d=Math.max(...v.map(f=>f.y+f.h*1.15));cx=(a+b)/2;cy=(c+d)/2}
+  const borne=(m,t,T)=>Math.min(T-t,Math.max(0,m*T-t/2));
+  x.drawImage(im,borne(cx,sw,iw),borne(cy,sh,ih),sw,sh,z.x,z.y,z.w,z.h);
+}
+const hasard=g=>()=>{g=g+0x6D2B79F5|0;let t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rond=(x,z,r)=>{x.beginPath();x.roundRect(z.x,z.y,z.w,z.h,r)};
+function ombre(x,c,b,dy){x.shadowColor=c;x.shadowBlur=b*x.ech;x.shadowOffsetY=dy*x.ech}
+const sansOmbre=x=>{x.shadowColor='transparent';x.shadowBlur=x.shadowOffsetY=0};
+const ellipse=(x,a,b,rx,ry,t,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,rx,ry,t,0,7);x.fill()};
+function lavande(x,px,py,angle,t){
+  x.save();x.translate(px,py);x.rotate(angle);x.scale(t,t);x.lineCap='round';x.strokeStyle='#7d9a6b';x.lineWidth=9;
+  x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(14,-190,0,-400);x.stroke();
+  for(const s of [-1,1]){x.fillStyle='#8fab7c';x.beginPath();x.moveTo(4,-60);x.quadraticCurveTo(s*70,-120,s*62,-230);x.quadraticCurveTo(s*14,-160,4,-60);x.fill()}
+  for(let i=0;i<8;i++){const y=-300-i*44,l=34-i*2.6;for(const s of [-1,1])ellipse(x,s*l*.8,y,l*.62,l*.95,s*.5,i%2?'#8a63c9':'#a47fe0');ellipse(x,0,y-14,l*.55,l*.9,0,'#6f45b3')}
+  x.restore();
+}
+function feuillage(x,px,py,angle,t,c1,c2){
+  x.save();x.translate(px,py);x.rotate(angle);x.scale(t,t);x.strokeStyle=c1;x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(40,-260,0,-560);x.stroke();
+  for(let i=0;i<7;i++)for(const s of [-1,1]){const y=-70-i*72,l=92-i*7;x.save();x.translate(18*Math.sin((i+1)/7*3),y);x.rotate(s*(.95-i*.05));x.fillStyle=(i+(s>0))%2?c1:c2;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(l*.42,-l*.6,0,-l*1.5);x.quadraticCurveTo(-l*.42,-l*.6,0,0);x.fill();x.restore()}
+  x.restore();
+}
+function fleur(x,px,py,r,c,k){for(let i=0;i<5;i++){const a=i*1.2566;ellipse(x,px+Math.cos(a)*r*.62,py+Math.sin(a)*r*.62,r*.56,r*.4,a,c)}ellipse(x,px,py,r*.27,r*.27,0,k)}
+function etoile(x,px,py,r,c){x.fillStyle=c;x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,q=i%2?r*.22:r;x.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q)}x.fill()}
+function legende(x,t,police,taille,c,y,maxi=LC-360){x.fillStyle=c;x.textAlign='center';x.textBaseline='middle';do{x.font=`700 ${taille}px ${police}`;taille-=6}while(x.measureText(t).width>maxi);x.fillText(t,LC/2,y)}
+const ATK='"Atkinson Hyperlegible",Verdana,sans-serif',CAV='Caveat,"Atkinson Hyperlegible",cursive',PLA='"Playfair Display",Georgia,serif';
+
+// Chaque cadre : zone des photos [x, y, largeur, hauteur], espace entre elles, décor avant, photo, décor après
+const CADRES={
+  lavande:{nom:'Lavande',zone:[110,110,1940,2170],g:36,
+    fond(x){x.fillStyle='#ece2fb';x.fillRect(0,0,LC,HC);x.fillStyle='#d9c8f5';x.beginPath();x.moveTo(0,2330);x.bezierCurveTo(600,2220,1500,2470,LC,2300);x.lineTo(LC,HC);x.lineTo(0,HC);x.fill()},
+    photo(x,z,d){ombre(x,'rgba(70,30,120,.35)',34,12);rond(x,z,44);x.fillStyle='#fff';x.fill();sansOmbre(x);x.save();rond(x,z,44);x.clip();d(z);x.restore();x.strokeStyle='#fff';x.lineWidth=12;rond(x,z,44);x.stroke()},
+    fin(x,t){for(const [a,b,c,e] of [[150,2690,-.32,.72],[230,2720,.02,.86],[320,2700,.36,.66]]){lavande(x,a,b,c,e);lavande(x,LC-a,b,-c,e)}legende(x,t,ATK,96,'#43207a',2500,1180)}},
+  polaroid:{nom:'Polaroïd',zone:[150,150,1860,2170],g:70,
+    fond(x,h){x.fillStyle='#d8b98f';x.fillRect(0,0,LC,HC);for(let i=0;i<2600;i++){x.fillStyle=h()>.5?'rgba(255,240,215,.16)':'rgba(110,70,30,.12)';x.fillRect(h()*LC,h()*HC,3+h()*26,3)}},
+    photo(x,z,d,h,i){
+      x.save();x.translate(z.x+z.w/2,z.y+z.h/2);x.rotate((i%2?1:-1)*(.012+h()*.03));const w=z.w+18,H=z.h+18,b={x:-w/2,y:-H/2,w,h:H};
+      ombre(x,'rgba(60,30,5,.5)',40,16);x.fillStyle='#fffdf8';x.fillRect(b.x,b.y,w,H);sansOmbre(x);d({x:b.x+30,y:b.y+30,w:w-60,h:H-128});
+      x.save();x.translate((h()-.5)*w*.2,b.y);x.rotate((h()-.5)*.16);x.fillStyle=['rgba(189,160,255,.88)','rgba(246,190,214,.88)','rgba(168,212,190,.88)'][i%3];x.fillRect(-105,-34,210,68);x.fillStyle='rgba(255,255,255,.35)';for(let k=-85;k<100;k+=42)x.fillRect(k,-34,16,68);x.restore();x.restore()},
+    fin(x,t){legende(x,t,CAV,190,'#4a2a10',2520)}},
+  galerie:{nom:'Blanc',zone:[190,190,1780,2030],g:44,
+    fond(x){x.fillStyle='#fff';x.fillRect(0,0,LC,HC);x.strokeStyle='#2a2140';x.lineWidth=7;x.strokeRect(84,84,LC-168,HC-168);x.lineWidth=2.500;x.strokeRect(108,108,LC-216,HC-216)},
+    photo(x,z,d){d(z)},
+    fin(x,t){x.fillStyle='#a88ad6';x.fillRect(LC/2-480,2322,340,5);x.fillRect(LC/2+140,2322,340,5);fleur(x,LC/2,2324,54,'#a88ad6','#f3d27a');legende(x,t,PLA,112,'#2a2140',2460)}},
+  jardin:{nom:'Jardin',zone:[170,170,1820,2110],g:46,
+    fond(x){x.fillStyle='#fdf4ea';x.fillRect(0,0,LC,HC);for(const [a,b,r,c] of [[120,160,620,'#f9d3cf'],[2050,420,560,'#dbe8cf'],[60,1500,520,'#e3d6f4'],[2130,1760,640,'#fbdcc0'],[900,2700,760,'#dbe8cf']]){const g=x.createRadialGradient(a,b,r*.1,a,b,r);g.addColorStop(0,c);g.addColorStop(.7,c+'b0');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(0,0,LC,HC)}},
+    photo(x,z,d,h,i){const R=Math.min(z.w,z.h)*.2,q=i%2?[20,R,20,R]:[R,20,R,20];ombre(x,'rgba(90,70,40,.28)',26,8);rond(x,z,q);x.fillStyle='#fff';x.fill();sansOmbre(x);x.save();rond(x,z,q);x.clip();d(z);x.restore();x.strokeStyle='#fff';x.lineWidth=14;rond(x,z,q);x.stroke()},
+    fin(x,t){feuillage(x,30,2690,.62,1,'#6f9168','#9bb88d');feuillage(x,LC-30,2690,-.62,1,'#6f9168','#9bb88d');feuillage(x,LC+10,40,-2.45,.62,'#6f9168','#9bb88d');
+      fleur(x,190,2560,92,'#ee9aa2','#f7dc8b');fleur(x,350,2630,62,'#b99be6','#f7dc8b');fleur(x,LC-190,2560,92,'#b99be6','#f7dc8b');fleur(x,LC-350,2630,62,'#ee9aa2','#f7dc8b');fleur(x,LC-120,110,70,'#ee9aa2','#f7dc8b');legende(x,t,CAV,176,'#3f5a3a',2470,1130)}},
+  fete:{nom:'Fête',zone:[150,170,1860,2110],g:42,
+    fond(x,h){const g=x.createLinearGradient(0,0,0,HC);g.addColorStop(0,'#1f0f45');g.addColorStop(1,'#4b2380');x.fillStyle=g;x.fillRect(0,0,LC,HC);for(let i=0;i<130;i++)ellipse(x,h()*LC,h()*HC,2+h()*5,2+h()*5,0,`rgba(255,226,150,${.25+h()*.6})`);x.strokeStyle='#e9c46a';x.lineWidth=8;x.beginPath();x.roundRect(62,62,LC-124,HC-124,60);x.stroke()},
+    photo(x,z,d){x.save();rond(x,z,26);x.clip();d(z);x.restore();x.strokeStyle='#f0d084';x.lineWidth=10;rond(x,z,26);x.stroke()},
+    fin(x,t){for(const [a,b,r] of [[120,120,92],[215,70,40],[LC-120,120,92],[LC-215,70,40],[330,2480,74],[215,2560,40],[LC-330,2480,74],[LC-215,2560,40]])etoile(x,a,b,r,'#ffe3a0');legende(x,t,PLA,112,'#ffe9b8',2480,1300)}}
+};
+function titreDe(g){
+  if(!g.every(p=>p.sure))return'Beaux souvenirs';
+  const a=g[0].date,b=g.at(-1).date,o={day:'numeric',month:'long',year:'numeric'},j=d=>d.toLocaleDateString('fr-FR',o).replace(/^1 /,'1er ');
+  if(a.toDateString()===b.toDateString())return j(a);
+  const m=a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear();
+  return`Du ${m?j(a).split(' ')[0]:j(a).replace(a.getFullYear()===b.getFullYear()?/ \d{4}$/:/$^/,'')} au ${j(b)}`;
+}
+async function compose(cle,g,num,L){
+  const C=CADRES[cle],t=document.createElement('canvas');t.width=L;t.height=L*HC/LC;const x=t.getContext('2d'),h=hasard(num*97+g.length);
+  x.ech=L/LC;x.scale(x.ech,x.ech);x.imageSmoothingQuality='high';
+  C.fond(x,h);const [zx,zy,zw,zh]=C.zone,cases=dispose(g,zw,zh,C.g);
+  for(const [i,p] of g.entries()){
+    const im=new Image;im.src=L>900?p.url:p.mini;await im.decode();const z={...cases[i],x:cases[i].x+zx,y:cases[i].y+zy};
+    x.save();C.photo(x,z,q=>remplit(x,im,p,q),h,i);x.restore();
+  }
+  C.fin(x,titreDe(g));return t;
+}
+const polices=()=>Promise.race([Promise.all(['700 40px Caveat','700 40px "Playfair Display"','700 40px "Atkinson Hyperlegible"'].map(f=>document.fonts.load(f,'aé1'))),new Promise(r=>setTimeout(r,4000))]).catch(()=>{});
+let passe=0;
+async function dessineCadres(){
+  const moi=++passe,gs=groupes(),n=lot.filter(p=>p.garde).length;
+  if(!gs.length){va('choix');return}
+  $('bilan').textContent=`${pl(n,'photo')} ${n>1?'choisies':'choisie'} sur ${lot.length}, pour ${pl(gs.length,'collage')}.`;
+  const bs=Object.entries(CADRES).map(([k,c])=>{const b=document.createElement('button'),t=document.createElement('canvas');t.width=4;t.height=5;b.append(t,c.nom);b.onclick=()=>{style=k;va('collages')};return[k,b]});
+  $('cadres').replaceChildren(...bs.map(x=>x[1]));await polices();
+  for(const [k,b] of bs){if(moi!==passe)return;try{b.firstChild.replaceWith(await compose(k,gs[0],1,480))}catch{}}
+}
+let fichiers=[];
+async function dessineCollages(){
+  const moi=++passe,gs=groupes(),b=$('enregistrer');fichiers=[];b.disabled=true;b.textContent='Un instant…';dit($('etatPhotos'),'');
+  const ims=gs.map((g,i)=>{const im=new Image;im.alt=`Collage ${i+1}, ${pl(g.length,'photo')}`;return im});
+  $('planches').querySelectorAll('img').forEach(i=>i.src&&URL.revokeObjectURL(i.src));$('planches').replaceChildren(...ims);await polices();
+  try{
+    for(const [i,g] of gs.entries()){
+      const t=await compose(style,g,i+1,LC),bl=await enBlob(t,.92);t.width=t.height=0;if(moi!==passe)return;
+      const d=new Date,nom=`collage-${isoLocal(d)}-${hm(d).replace(' h ','h')}-${i+1}.jpg`;fichiers.push(new File([bl],nom,{type:'image/jpeg'}));ims[i].src=URL.createObjectURL(bl);
+    }
+    b.disabled=false;b.textContent=gs.length>1?`Enregistrer les ${gs.length} collages`:'Enregistrer le collage';
+  }catch{dit($('etatPhotos'),'Le collage n\'a pas pu être créé. Essayez avec moins de photos.');b.textContent='Enregistrer'}
+}
+$('enregistrer').onclick=async()=>{
+  const b=$('enregistrer');b.disabled=true;
+  try{
+    // iPhone : « Enregistrer les images » dans la feuille de partage. Android : enregistrement direct, visible dans la galerie
+    if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:fichiers}))await navigator.share({files:fichiers});
+    else for(const f of fichiers){const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);await new Promise(r=>setTimeout(r,900))}
+    dit($('etatPhotos'),fichiers.length>1?'C\'est enregistré. Les collages sont dans la galerie.':'C\'est enregistré. Le collage est dans la galerie.');
+  }catch(e){if(e.name!=='AbortError')dit($('etatPhotos'),'L\'enregistrement n\'a pas marché. Réessayez.')}
+  b.disabled=false;
+};
 
 if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
