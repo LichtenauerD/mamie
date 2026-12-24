@@ -149,7 +149,7 @@ button:disabled{opacity:.6}
   <button class="retour" data-va="courrier">Retour</button>
   <h1>Réglage du scan</h1>
   <p>À faire une seule fois. La clé Groq reste dans ce téléphone. Les photos des papiers sont envoyées à Groq pour être résumées, l'appli n'en garde aucune.</p>
-  <form id="formCle" style="display:grid;gap:18px"><div class="champ"><label for="cleIA">Clé Groq</label><input id="cleIA" type="password" autocomplete="off" required></div><button>Vérifier et enregistrer</button></form>
+  <form id="formCle" style="display:grid;gap:18px"><div class="champ"><label for="cleIA">Clé Groq</label><input id="cleIA" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="gsk_..." required></div><button>Vérifier et enregistrer</button></form>
   <p id="etatCle" class="alerte" role="status" hidden></p>
 </main>
 
@@ -310,7 +310,9 @@ $('busEcouter').onclick=()=>{
   const l=departs.slice(rangBus,rangBus+3),x=l[0],v=t=>`${jourTxt(t)} ${hm(t).replace(' h 00',' heures').replace(' h ',' heures ')}`;
   parle(`${v(x.t)}. ${attenteTxt(minutes(x.t))}. Prenez le ${x.ligne}, direction ${x.dir}, à l'arrêt ${x.monte}. Descendez à ${x.descend}.`+(l[1]?` Ensuite, ${l.slice(1).map(y=>v(y.t)).join(', puis ')}.`:''))};
 setInterval(()=>{if(!$('horaire').hidden)dessineBus()},15e3);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){rangBus=0;if(!$('horaire').hidden)dessineBus();chargeBus()}});
+// Appli rouverte après une pause, sur l'accueil : on recharge pour avoir la dernière version
+let cachee=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cachee=Date.now();else if(cachee&&Date.now()-cachee>6e5&&navigator.onLine&&/^(#accueil)?$/.test(location.hash))return location.reload();if(!document.hidden){rangBus=0;if(!$('horaire').hidden)dessineBus();chargeBus()}});
 chargeBus();
 
 /* ---------- Scan : photo → IA → l'essentiel ---------- */
@@ -369,7 +371,10 @@ async function interroge(k,consigne,texte,images,info=()=>{}){
 }
 const raison=e=>e?.code===401?'Cette clé n\'est pas acceptée. Vérifiez qu\'elle est copiée en entier.':e?.code===402||e?.code===403?'Cette clé n\'a pas accès au service. Il faut une clé Groq, gratuite.':e?.code===429?'Trop de demandes pour l\'instant. Réessayez dans une minute.':e instanceof TypeError?'Il faut internet pour lire le papier.':e?.name==='AbortError'?'Le service est trop lent. Réessayez.':'La lecture n\'a pas marché. Réessayez.';
 $('formCle').onsubmit=async e=>{
-  e.preventDefault();const k=$('cleIA').value.trim();dit($('etatCle'),'Vérification…');
+  e.preventDefault();const brut=$('cleIA').value.replace(/[\s\u200b-\u200d\ufeff"']/g,''),k=brut.match(/gsk_[A-Za-z0-9]+/)?.[0]||brut;
+  if(!k.startsWith('gsk_'))return dit($('etatCle'),'Ce n\'est pas une clé Groq : elle doit commencer par gsk_. Celle-ci ressemble à une clé Mistral ou au nom de la clé.');
+  if(k.length<40||/[.…*•]/.test(brut))return dit($('etatCle'),`Clé incomplète : ${k.length} caractères au lieu d'une cinquantaine. Groq ne la montre en entier qu'à la création, créez-en une nouvelle.`);
+  dit($('etatCle'),'Vérification…');
   try{
     // Vrai essai : l'IA doit lire un nombre dessiné dans une image
     localStorage.removeItem('mamie-modeles');const n=String(1000+Math.floor(Math.random()*9000)),t=toile(480,240);t.x.fillStyle='#fff';t.x.fillRect(0,0,480,240);t.x.fillStyle='#000';t.x.font='700 130px Arial';t.x.fillText(n,80,165);
