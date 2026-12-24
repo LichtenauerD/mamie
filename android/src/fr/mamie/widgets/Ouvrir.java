@@ -7,13 +7,13 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
 
-/** Ouvre la page demandée : page installée sur l'écran d'accueil si possible, sinon Chrome (mêmes données). */
+/** Relais des widgets : ouvre l'écran voulu dans l'appli. Chrome ne sert qu'en dernier secours. */
 public class Ouvrir extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Uri u = getIntent().getData();
         String e = u == null ? "" : u.getSchemeSpecificPart();
-        boolean ok = e.equals("galerie") ? galerie() : e.equals("appeler") ? lance(new Intent(this, Appeler.class)) : page(e);
+        boolean ok = e.equals("galerie") ? galerie() : e.equals("appeler") ? lance(new Intent(this, Appeler.class)) : lance(new Intent(this, Page.class).setData(Uri.parse("mamie-ecran:" + e))) || page(e);
         if (!ok) Toast.makeText(this, "Impossible d'ouvrir. Demandez à Dorian.", Toast.LENGTH_LONG).show();
         finish();
     }

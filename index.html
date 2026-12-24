@@ -266,8 +266,10 @@ $('ajout').onsubmit=e=>{
 };
 
 /* ---------- Voix ---------- */
-const tais=()=>{try{speechSynthesis.cancel()}catch{}};
-function parle(t){try{tais();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^fr[-_]FR/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch{}}
+// Dans l'appli Android, la voix et la galerie passent par Android
+const NATIF=window.MamieNatif;
+const tais=()=>{try{NATIF?NATIF.tais():speechSynthesis.cancel()}catch{}};
+function parle(t){try{if(NATIF){NATIF.parle(t);return}tais();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^fr[-_]FR/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch{}}
 
 /* ---------- Bus ---------- */
 let H=null,trajet='',departs=[],rangBus=0;
@@ -715,9 +717,14 @@ $('enregistrer').onclick=async()=>{
   const b=$('enregistrer');b.disabled=true;
   try{
     // iPhone : « Enregistrer les images » dans la feuille de partage. Android : enregistrement direct, visible dans la galerie
-    if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:fichiers}))await navigator.share({files:fichiers});
+    if(NATIF){
+      for(const f of fichiers){
+        const b=await new Promise((ok,non)=>{const l=new FileReader;l.onload=()=>ok(l.result.split(',')[1]);l.onerror=non;l.readAsDataURL(f)});
+        if(!NATIF.enregistre(f.name,b))throw Error('galerie');
+      }
+    }else if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:fichiers}))await navigator.share({files:fichiers});
     else for(const f of fichiers){const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);await new Promise(r=>setTimeout(r,900))}
-    dit($('etatPhotos'),fichiers.length>1?'C\'est enregistré. Les collages sont dans la galerie.':'C\'est enregistré. Le collage est dans la galerie.');
+    dit($('etatPhotos'),fichiers.length>1?'C\'est enregistré. Les collages sont dans la galerie'+(NATIF?', album Collages.':'.'):'C\'est enregistré. Le collage est dans la galerie'+(NATIF?', album Collages.':'.'));
   }catch(e){if(e.name!=='AbortError')dit($('etatPhotos'),'L\'enregistrement n\'a pas marché. Réessayez.')}
   b.disabled=false;
 };
