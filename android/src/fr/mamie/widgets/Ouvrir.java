@@ -13,7 +13,7 @@ public class Ouvrir extends Activity {
         super.onCreate(b);
         Uri u = getIntent().getData();
         String e = u == null ? "" : u.getSchemeSpecificPart();
-        boolean ok = e.equals("galerie") ? galerie() : page(e);
+        boolean ok = e.equals("galerie") ? galerie() : e.equals("appeler") ? lance(new Intent(this, Appeler.class)) : page(e);
         if (!ok) Toast.makeText(this, "Impossible d'ouvrir. Demandez à Dorian.", Toast.LENGTH_LONG).show();
         finish();
     }

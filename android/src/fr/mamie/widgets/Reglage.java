@@ -1,10 +1,8 @@
 package fr.mamie.widgets;
 
-import android.Manifest;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.*;
 import android.widget.*;
@@ -21,9 +19,11 @@ public class Reglage extends Activity {
         int p = (int) (20 * getResources().getDisplayMetrics().density);
         l.setPadding(p, 2 * p, p, 2 * p);
         texte(l, "Widgets de mamie", 32);
-        texte(l, "1. Autoriser les contacts, pour lancer les appels WhatsApp.", 20);
-        contacts = bouton(l, "Autoriser les contacts", () -> requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 1));
-        texte(l, "2. Ajouter les widgets. Si rien ne se passe : appui long sur l'écran d'accueil, Widgets, puis « Widgets Mamie ».", 20);
+        texte(l, "1. Autoriser les contacts et les appels.", 20);
+        contacts = bouton(l, "Autoriser", () -> requestPermissions(Personnes.DROITS, 1));
+        texte(l, "2. Choisir les visages de l'écran Appeler.", 20);
+        bouton(l, "Choisir les personnes", () -> startActivity(new android.content.Intent(this, Choix.class)));
+        texte(l, "3. Ajouter les widgets. Si rien ne se passe : appui long sur l'écran d'accueil, Widgets, puis « Widgets Mamie ».", 20);
         Object[][] w = {{"Appeler", Widgets.Appeler.class}, {"Mon bus", Widgets.Bus.class}, {"Scan", Widgets.Courrier.class}, {"Tri photos", Widgets.Photos.class}, {"Galerie", Widgets.Galerie.class}};
         for (Object[] x : w) bouton(l, "Ajouter « " + x[0] + " »", () -> {
             AppWidgetManager m = getSystemService(AppWidgetManager.class);
@@ -37,8 +37,8 @@ public class Reglage extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
-        boolean ok = checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED;
-        contacts.setText(ok ? "Contacts autorisés" : "Autoriser les contacts");
+        boolean ok = Personnes.droits(this);
+        contacts.setText(ok ? "Contacts et appels autorisés" : "Autoriser");
         contacts.setEnabled(!ok);
     }
     private void texte(LinearLayout l, String t, int taille) {

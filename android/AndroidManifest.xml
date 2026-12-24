@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.mamie.widgets" android:versionCode="2" android:versionName="1.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.mamie.widgets" android:versionCode="3" android:versionName="1.2">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.READ_CONTACTS"/>
+  <uses-permission android:name="android.permission.CALL_PHONE"/>
+  <uses-feature android:name="android.hardware.telephony" android:required="false"/>
   <queries>
     <package android:name="com.whatsapp"/>
     <package android:name="com.android.chrome"/>
@@ -12,9 +14,11 @@
   <application android:label="Widgets Mamie" android:icon="@mipmap/icone" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
     <activity android:name=".Reglage" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
     <activity android:name=".Ouvrir" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="" android:excludeFromRecents="true"/>
-    <activity android:name=".Appel" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="" android:excludeFromRecents="true">
-      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="mamie" android:host="appel"/></intent-filter>
+    <!-- Ouvre seulement la liste des visages : aucun site ne peut lancer un appel -->
+    <activity android:name=".Appeler" android:exported="true" android:label="Appeler" android:launchMode="singleTask" android:taskAffinity="fr.mamie.appeler">
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="mamie" android:host="appeler"/></intent-filter>
     </activity>
+    <activity android:name=".Choix" android:exported="false" android:windowSoftInputMode="stateHidden|adjustResize"/>
     <receiver android:name=".Widgets$Appeler" android:label="Mamie : Appeler" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_appeler"/></receiver>
     <receiver android:name=".Widgets$Bus" android:label="Mamie : Mon bus" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_bus"/></receiver>
     <receiver android:name=".Widgets$Courrier" android:label="Mamie : Scan" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_courrier"/></receiver>
