@@ -1,5 +1,5 @@
 // Réseau d'abord, copie locale si pas d'internet (utile à l'arrêt de bus)
-const C='mamie-3',LOURD='mamie-visages-1';
+const C='mamie-4',LOURD='mamie-visages-1';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','horaires.json'])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('mamie-')&&k!==C&&k!==LOURD).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{
