@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.mamie.widgets" android:versionCode="5" android:versionName="1.4">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.mamie.widgets" android:versionCode="6" android:versionName="1.5">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.READ_CONTACTS"/>
@@ -28,7 +28,7 @@
     <receiver android:name=".Widgets$Appeler" android:label="Mamie : Appeler" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_appeler"/></receiver>
     <receiver android:name=".Widgets$Bus" android:label="Mamie : Mon bus" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_bus"/></receiver>
     <receiver android:name=".Widgets$Courrier" android:label="Mamie : Scan" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_courrier"/></receiver>
-    <receiver android:name=".Widgets$Photos" android:label="Mamie : Tri photos" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_photos"/></receiver>
+    <receiver android:name=".Widgets$Photos" android:label="Mamie : Collages" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_photos"/></receiver>
     <receiver android:name=".Widgets$Galerie" android:label="Mamie : Galerie" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/info_galerie"/></receiver>
   </application>
 </manifest>

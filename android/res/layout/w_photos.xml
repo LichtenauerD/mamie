@@ -1,4 +1,4 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bouton" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="12dp" android:background="@drawable/fond_photos" android:contentDescription="Tri photos">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bouton" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="12dp" android:background="@drawable/fond_photos" android:contentDescription="Collages">
   <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="5" android:scaleType="fitCenter" android:src="@drawable/ic_photos"/>
   <!-- Mot dessiné : reste gras quelle que soit la police du téléphone -->
   <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" android:layout_marginTop="4dp" android:scaleType="fitCenter" android:src="@drawable/mot_photos"/>
