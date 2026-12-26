@@ -7,7 +7,7 @@ MAISON = "Lerchenberg"
 VILLE = ["Les Halles Pont de Paris", "République"]  # République pendant le Marché de Noël
 COMMERCES = ["Boulevard des Enseignes"]
 GARE = ["Hoenheim Gare"]
-LIGNES = {"C9"}  # la 76 part d'un autre arrêt en ville, on garde une seule ligne
+LIGNES = {"C9", "C6"}  # la 76 part d'un autre arrêt en ville, on ne la prend pas. Aux Halles, le C6 devient C9 et inversement
 
 brut = open(sys.argv[1], "rb").read() if len(sys.argv) > 1 else urllib.request.urlopen(URL, timeout=90).read()
 z = zipfile.ZipFile(io.BytesIO(brut))
@@ -22,22 +22,40 @@ for s in lit("stop_times.txt"):
     if s["trip_id"] in trips:
         passages.setdefault(s["trip_id"], []).append((int(s["stop_sequence"]), noms[s["stop_id"]], mn(s["arrival_time"]), mn(s["departure_time"])))
 
+for ps in passages.values(): ps.sort()
+
 textes, services = [], {}
 def idx(t):
     if t not in textes: textes.append(t)
     return textes.index(t)
 
 for tid, ps in passages.items():
-    ps.sort(); rang = {p[1]: i for i, p in enumerate(ps)}
+    rang = {p[1]: i for i, p in enumerate(ps)}
     if MAISON not in rang: continue
     m, t = rang[MAISON], trips[tid]
-    for cle, lieux in (("ville", VILLE), ("commerces", COMMERCES), ("gare", GARE)):
+    for cle, lieux in (("ville", VILLE), ("commerces", COMMERCES), ("gare", GARE), ("halles", VILLE[:1]), ("republique", VILLE[1:])):
         for l in lieux:
             if l not in rang: continue
             a, b, sens = (m, rang[l], "aller_") if rang[l] > m else (rang[l], m, "retour_")
+            # Au retour de Strasbourg, on distingue les deux arrêts de départ ; à l'aller, un seul bouton suffit
+            if (sens == "retour_") == (cle == "ville") and cle in ("ville", "halles", "republique"): continue
             services.setdefault(t["service_id"], {}).setdefault(sens + cle, []).append(
                 [ps[a][3], ps[b][2], idx(routes[t["route_id"]]), idx(t["trip_headsign"]), idx(ps[a][1]), idx(ps[b][1])])
             break
+
+# Même véhicule : C6 pris à République qui devient C9 aux Halles, et C9 qui continue en C6 jusqu'à République
+blocs = {}
+for tid, ps in passages.items():
+    if trips[tid].get("block_id"): blocs.setdefault((trips[tid]["service_id"], trips[tid]["block_id"]), []).append((ps[0][3], tid))
+for (svc, _), l in blocs.items():
+    l.sort()
+    for (_, x), (_, y) in zip(l, l[1:]):
+        px, py = passages[x], passages[y]; lx, ly = routes[trips[x]["route_id"]], routes[trips[y]["route_id"]]
+        if px[-1][1] != py[0][1] or not 0 <= py[0][3] - px[-1][2] <= 10: continue
+        if lx == "C6" and ly == "C9":
+            dep = next((q for q in px if q[1] == "République"), None); arr = next((q for q in py if q[1] == MAISON), None)
+            if dep and arr and px[-1][1] != "République":
+                services.setdefault(svc, {}).setdefault("retour_republique", []).append([dep[3], arr[2], idx("C6"), idx(trips[x]["trip_headsign"]), idx("République"), idx(MAISON), 1])
 
 ids = list(services); jours = {}
 cal = list(lit("calendar.txt")); exc = list(lit("calendar_dates.txt"))

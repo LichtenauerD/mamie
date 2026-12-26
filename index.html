@@ -51,19 +51,19 @@ label.b{position:relative}label.b input{position:absolute;inset:0;opacity:0;widt
 #grille .oui{background:var(--lavande);color:var(--nuit);border-color:var(--lavande)}
 .entete{display:flex;justify-content:space-between;align-items:center;gap:12px}.entete svg{height:74px;flex:none}
 /* Heures en Roboto : le zéro barré d'Atkinson peut se lire comme un 8 */
-#busVue{display:flex;flex-direction:column;gap:12px;height:calc(100dvh - max(18px,env(safe-area-inset-top)) - 16px);min-height:480px}
+#busVue{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - max(18px,env(safe-area-inset-top)) - 16px)}
 .barre{display:flex;align-items:center;gap:16px}.barre .retour{flex:none;align-self:center}.barre h2{font-size:25px}
-#trois{flex:1;display:grid;grid-auto-rows:1fr;gap:12px}#trois>div{background:var(--gris);border-radius:20px;padding:6px 18px;display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;column-gap:16px;overflow:hidden}
-#trois>div:first-child{background:var(--lavande);color:var(--nuit)}#trois b{font-family:Roboto,Arial,sans-serif;font-size:min(22vw,11.5dvh);line-height:1.05;white-space:nowrap}
+#trois{flex:1;display:grid;grid-auto-rows:minmax(min-content,1fr);gap:12px}#trois>div{background:var(--gris);border-radius:20px;padding:6px 18px;display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;column-gap:16px;overflow:hidden}
+#trois>div:first-child{background:var(--lavande);color:var(--nuit)}#trois b{font-family:Roboto,Arial,sans-serif;font-size:min(22vw,11.5dvh,var(--h,99em));line-height:1.05;white-space:nowrap}
 #trois span{font-size:min(7.2vw,31px);font-weight:700;line-height:1.1;text-align:right}#trois small{grid-column:1/-1;font-size:min(6.4vw,26px);line-height:1.2}
-#busBoutons button{min-height:68px;padding:8px}
+#busBoutons button,#depuis button{min-height:64px;padding:6px}#depuis button{flex-direction:column;gap:0;font-size:min(6.6vw,30px)}#depuis small{font-size:20px;font-weight:400}#busReste{font-size:23px;line-height:1.2}#busReste b{color:var(--lavande)}
 .lilas{background:var(--lilas)}#bus .gros,#rentrer .gros{min-height:104px;font-size:38px;gap:4px;padding:10px 16px;line-height:1.1}#bus .blanc{font-size:32px;min-height:84px;flex:.6}#bus,#rentrer{gap:13px}
 /* Tablette */
 @media(min-width:700px){body{font-size:27px}main{max-width:1240px;padding-inline:36px;gap:24px}h1{font-size:60px}h2{font-size:46px}button,.b{font-size:36px;min-height:104px}.gros{font-size:60px}.retour{font-size:32px;min-height:76px}.petit{font-size:25px}
 #accueil{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr 1fr}#accueil .entete{grid-column:1/-1}#accueil .gros{flex-direction:column;justify-content:center;text-align:center;font-size:56px}#accueil .gros svg{width:120px;height:120px}.entete svg{height:110px}
 .gros span{font-size:34px!important}#bus .gros,#rentrer .gros{font-size:54px}#bus .blanc{font-size:44px}#visages{grid-template-columns:repeat(auto-fit,minmax(230px,300px))}.visage{font-size:42px}#grille{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-.dans{font-size:54px}.fiche{font-size:34px}.fiche b{font-size:42px}.barre h2{font-size:42px}#trois b{font-size:min(17vw,14dvh)}#trois span{font-size:46px}#trois small{font-size:38px}.champ{font-size:30px}.champ input,.champ select{font-size:34px}#cadres{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}#cadres button{font-size:32px}}
-@media(min-width:1000px) and (orientation:landscape){#bus,#rentrer{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto auto 1fr auto}#bus .gros,#rentrer .gros{font-size:48px}#bus .retour,#rentrer .retour{justify-self:start}#bus>:not(.gros),#rentrer>:not(.gros),#bus>.blanc{grid-column:1/-1}}
+.dans{font-size:54px}.fiche{font-size:34px}.fiche b{font-size:42px}.barre h2{font-size:42px}#busReste{font-size:32px}#depuis small{font-size:26px}#depuis button{font-size:38px}#trois b{font-size:min(17vw,14dvh)}#trois span{font-size:46px}#trois small{font-size:38px}.champ{font-size:30px}.champ input,.champ select{font-size:34px}#cadres{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}#cadres button{font-size:32px}}
+@media(min-width:1000px) and (orientation:landscape){#bus,#rentrer{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto auto 1fr auto}#bus .gros,#rentrer .gros{font-size:48px}#bus .retour,#rentrer .retour{justify-self:start}#trois{grid-template-columns:repeat(3,1fr)}#trois>div{grid-template-columns:1fr;row-gap:12px;text-align:center;padding:14px}#trois b{font-size:min(9.6vw,24dvh)!important}#trois span{text-align:center}#bus>:not(.gros),#rentrer>:not(.gros),#bus>.blanc{grid-column:1/-1}}
 button:disabled{opacity:.6}
 @media(max-width:380px){button,.b{font-size:24px;padding:14px}h1{font-size:36px}.gros{font-size:38px}}
 </style>
@@ -122,7 +122,7 @@ button:disabled{opacity:.6}
   <button class="retour" data-va="bus">Retour</button>
   <h1>Rentrer à la maison</h1>
   <p>D'où partez-vous ?</p>
-  <button class="gros" data-trajet="retour_ville">De Strasbourg</button>
+  <button class="gros" data-trajet="retour_republique">De Strasbourg</button>
   <button class="gros bleu" data-trajet="retour_commerces">De Vendenheim<span style="font-size:26px">Carrefour, Shopping Promenade</span></button>
   <button class="gros lilas" data-trajet="retour_gare">De Hoenheim Gare</button>
 </main>
@@ -130,7 +130,9 @@ button:disabled{opacity:.6}
 <main id="horaire" hidden>
   <div id="busVue">
     <div class="barre"><button class="retour" id="busRetour" data-va="bus">Retour</button><h2 id="busTitre"></h2></div>
+    <div id="depuis" class="duo" hidden><button data-depuis="retour_republique">République</button><button data-depuis="retour_halles">Les Halles<small>quai Sébastopol</small></button></div>
     <p id="busVide" class="alerte" hidden></p>
+    <p id="busReste" hidden><b>Montez dans le C6 et restez dedans</b>, il devient C9 aux Halles.</p>
     <div id="trois"></div>
     <div class="duo" id="busBoutons"><button id="busEcouter">Écouter</button><button id="busApres" class="sec">Plus tard</button><button id="busProchain" class="sec" hidden>Prochains</button></div>
   </div>
@@ -276,7 +278,7 @@ function parle(t){try{if(NATIF){NATIF.parle(t);return}tais();const u=new SpeechS
 
 /* ---------- Bus ---------- */
 let H=null,trajet='',departs=[],rangBus=0;
-const TITRES={aller_ville:'Vers Strasbourg centre',aller_commerces:'Vers Vendenheim',aller_gare:'Vers Hoenheim Gare',retour_ville:'Rentrer de Strasbourg',retour_gare:'Rentrer de Hoenheim',retour_commerces:'Rentrer de Vendenheim'};
+const TITRES={aller_ville:'Vers Strasbourg centre',aller_commerces:'Vers Vendenheim',aller_gare:'Vers Hoenheim Gare',retour_republique:'Rentrer de Strasbourg',retour_halles:'Rentrer de Strasbourg',retour_gare:'Rentrer de Hoenheim',retour_commerces:'Rentrer de Vendenheim'};
 try{H=JSON.parse(localStorage.getItem('mamie-bus'))}catch{}
 async function chargeBus(){
   try{const r=await fetch('horaires.json',{cache:'no-cache'});if(!r.ok)throw 0;const j=await r.json();if(!j.jours)throw 0;H=j;try{localStorage.setItem('mamie-bus',JSON.stringify(j))}catch{}}catch{}
@@ -288,9 +290,9 @@ function calcule(){
   const base=new Date;base.setHours(0,0,0,0);const l=[],vus=new Set;
   for(let j=-1;j<=3;j++){
     const d=new Date(base);d.setDate(d.getDate()+j);
-    for(const s of H?.jours[isoLocal(d)]||[])for(const [a,b,li,di,mo,de] of H.services[s][trajet]||[]){
+    for(const s of H?.jours[isoLocal(d)]||[])for(const [a,b,li,di,mo,de,reste] of H.services[s]?.[trajet]||[]){
       const t=new Date(d);t.setMinutes(a);const f=new Date(d);f.setMinutes(b);const k=+t+'|'+li+'|'+di;if(vus.has(k))continue;vus.add(k);
-      l.push({t,f,ligne:H.textes[li],dir:H.textes[di],monte:H.textes[mo],descend:H.textes[de]});
+      l.push({t,f,ligne:H.textes[li],dir:H.textes[di],monte:H.textes[mo],descend:H.textes[de],reste:!!reste});
     }
   }
   return l.sort((a,b)=>a.t-b.t);
@@ -302,26 +304,33 @@ function jourTxt(t){const a=new Date;a.setHours(0,0,0,0);const b=new Date(t);b.s
 const court=t=>hm(t).replace(' h ',':');
 // Temps de marche jusqu'à Lerchenberg : un bus qui part avant n'est pas proposé (au retour, elle est déjà sur place)
 const MARCHE=7;
+$('depuis').onclick=e=>{const b=e.target.closest('[data-depuis]');if(b){trajet=b.dataset.depuis;rangBus=0;dessineBus()}};
 function dessineBus(){
   $('busTitre').textContent=TITRES[trajet];const retour=trajet.startsWith('retour');$('busRetour').dataset.va=retour?'rentrer':'bus';
   departs=calcule().filter(x=>x.t-Date.now()>=(retour?0:MARCHE)*6e4);rangBus=Math.min(rangBus,Math.max(0,departs.length-3));
   const l=departs.slice(rangBus,rangBus+3),x=l[0];
   for(const i of ['trois','busBoutons','busInfo'])$(i).hidden=!x;
+  if(!x)$('busReste').hidden=true;
   if(!x){dit($('busVide'),!H?'Les horaires ne sont pas chargés. Il faut internet la première fois.':isoLocal(new Date)>H.fin?'Les horaires sont périmés. Demandez à Dorian de les mettre à jour.':'Aucun bus trouvé dans les prochains jours.');return}
+  // Retour de Strasbourg : deux arrêts possibles, République d'abord
+  const ville=trajet==='retour_republique'||trajet==='retour_halles';$('depuis').hidden=!ville;
+  for(const b of $('depuis').children){const o=b.dataset.depuis===trajet;b.className=o?'':'sec';b.ariaPressed=o}
+  $('busReste').hidden=!x.reste;$('trois').style.setProperty('--h',ville?'8.4dvh':'99em');
   // Jour sans aucun bus (1er mai) : on le dit clairement
   const auj=isoLocal(new Date),aucun=H.jours[auj]&&!H.jours[auj].length;
-  dit($('busVide'),aucun?'Pas de bus aujourd\'hui.':'');
+  const sert=t=>(H.jours[auj]||[]).some(s=>H.services[s][t]),autre=trajet==='retour_halles'?'retour_republique':'retour_halles';
+  dit($('busVide'),aucun?'Pas de bus aujourd\'hui.':ville&&!sert(trajet)&&sert(autre)?`Aujourd'hui, les bus partent de ${autre==='retour_halles'?'l\'arrêt Les Halles':'l\'arrêt République'}.`:'');
   $('trois').replaceChildren(...l.map(y=>{
     const d=document.createElement('div'),h=document.createElement('b'),t=document.createElement('span'),n=document.createElement('small');
     h.textContent=court(y.t);t.textContent=jourTxt(y.t)||attenteTxt(minutes(y.t)).replace(' minutes','\u00a0min').replace(' h ','\u00a0h\u00a0');n.textContent=`${y.ligne} ${y.dir}`+(y.monte!==x.monte?`, arrêt ${y.monte}`:'');d.append(h,t,n);return d}));
-  $('busArret').textContent=x.monte;$('busDescente').textContent=x.descend;
+  $('busArret').textContent=x.monte==='Les Halles Pont de Paris'?x.monte+' (quai Sébastopol)':x.monte;$('busDescente').textContent=x.descend;
   $('busProchain').hidden=!rangBus;$('busApres').hidden=!!rangBus||departs.length<=3;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-trajet]');if(b){trajet=b.dataset.trajet;rangBus=0;va('horaire')}});
 $('busApres').onclick=()=>{rangBus+=3;dessineBus();scrollTo(0,0)};$('busProchain').onclick=()=>{rangBus=0;dessineBus();scrollTo(0,0)};
 $('busEcouter').onclick=()=>{
   const l=departs.slice(rangBus,rangBus+3),x=l[0],v=t=>`${jourTxt(t)} ${hm(t).replace(' h 00',' heures').replace(' h ',' heures ')}`;
-  parle(`${v(x.t)}. ${attenteTxt(minutes(x.t))}. Prenez le ${x.ligne}, direction ${x.dir}, à l'arrêt ${x.monte}. Descendez à ${x.descend}.`+(l[1]?` Ensuite, ${l.slice(1).map(y=>v(y.t)).join(', puis ')}.`:''))};
+  parle(`${v(x.t)}. ${attenteTxt(minutes(x.t))}. Prenez le ${x.ligne}, direction ${x.dir}, à l'arrêt ${x.monte}.${x.reste?' Restez dans le bus aux Halles, il devient C9.':''} Descendez à ${x.descend}.`+(l[1]?` Ensuite, ${l.slice(1).map(y=>v(y.t)).join(', puis ')}.`:''))};
 setInterval(()=>{if(!$('horaire').hidden)dessineBus()},15e3);
 // Appli rouverte après une pause, sur l'accueil : on recharge pour avoir la dernière version
 let cachee=0;
