@@ -112,7 +112,7 @@ public class Page extends Activity {
         }
         @Override public void onReceivedError(WebView w, WebResourceRequest q, WebResourceError e) {
             if (!q.isForMainFrame()) return;
-            String h = "<body style='background:#1d0b36;color:#fff;font:700 34px sans-serif;padding:24px'><p>Il faut internet pour ouvrir cette page.</p><a href='" + p.getString(R.string.adresse) + "' style='display:block;background:#dcc8ff;color:#1d0b36;padding:28px;border-radius:18px;text-align:center;text-decoration:none'>Réessayer</a>";
+            String h = "<body style='background:#5a1fb0;color:#fff;font:700 34px sans-serif;padding:24px'><p>Il faut internet pour ouvrir cette page.</p><a href='" + p.getString(R.string.adresse) + "' style='display:block;background:#dcc8ff;color:#5a1fb0;padding:28px;border-radius:18px;text-align:center;text-decoration:none'>Réessayer</a>";
             w.loadDataWithBaseURL(null, h, "text/html", "utf-8", null);
         }
         @Override public boolean onRenderProcessGone(WebView w, RenderProcessGoneDetail d) { p.recreate(); return true; } // mémoire pleine : on rouvre au lieu de planter

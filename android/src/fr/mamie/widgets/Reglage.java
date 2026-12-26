@@ -10,7 +10,7 @@ import android.widget.*;
 /** Écran pour Dorian : autorisation des contacts, puis pose des widgets un par un. */
 public class Reglage extends Activity {
     private Button contacts;
-    private final int nuit = 0xff1d0b36, violet = 0xff5a1fb0;
+    private final int nuit = 0xff5a1fb0;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -41,6 +41,13 @@ public class Reglage extends Activity {
         contacts.setText(ok ? "Contacts et appels autorisés" : "Autoriser");
         contacts.setEnabled(!ok);
     }
+    /** Bouton violet à contour blanc : aucun fond plus foncé que ce violet. */
+    static android.graphics.drawable.Drawable contour(android.content.Context c) {
+        float d = c.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(0xff5a1fb0); g.setStroke(Math.round(3 * d), 0xffffffff); g.setCornerRadius(18 * d);
+        return new android.graphics.drawable.InsetDrawable(g, 0, Math.round(5 * d), 0, Math.round(5 * d));
+    }
     private void texte(LinearLayout l, String t, int taille) {
         TextView v = new TextView(this);
         v.setText(t); v.setTextSize(taille); v.setTextColor(0xffffffff); v.setPadding(0, 24, 0, 24);
@@ -49,8 +56,8 @@ public class Reglage extends Activity {
     private Button bouton(LinearLayout l, String t, Runnable r) {
         Button v = new Button(this);
         v.setText(t); v.setAllCaps(false); v.setTextSize(22); v.setTextColor(0xffffffff);
-        v.setBackgroundTintList(android.content.res.ColorStateList.valueOf(violet));
-        v.setMinHeight((int) (68 * getResources().getDisplayMetrics().density));
+        v.setBackground(contour(this)); v.setStateListAnimator(null);
+        v.setMinHeight((int) (78 * getResources().getDisplayMetrics().density));
         v.setOnClickListener(x -> r.run());
         l.addView(v, new LinearLayout.LayoutParams(-1, -2));
         return v;

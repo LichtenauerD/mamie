@@ -45,10 +45,10 @@ public class Choix extends Activity {
         LinearLayout tete = new LinearLayout(this); tete.setOrientation(LinearLayout.VERTICAL);
         tete.addView(texte("Personnes à appeler", 28, Color.WHITE));
         choisis = new LinearLayout(this); choisis.setOrientation(LinearLayout.VERTICAL); tete.addView(choisis);
-        Button fini = new Button(this); fini.setText("Terminé"); fini.setAllCaps(false); fini.setTextSize(22); fini.setOnClickListener(v -> finish()); tete.addView(fini);
+        Button fini = new Button(this); fini.setText("Terminé"); fini.setAllCaps(false); fini.setTextSize(22); fini.setTextColor(Color.WHITE); fini.setBackground(Reglage.contour(this)); fini.setMinHeight(dp(74)); fini.setOnClickListener(v -> finish()); tete.addView(fini);
         tete.addView(texte("Ajouter depuis les contacts", 22, Color.WHITE));
         info = texte("", 17, Appeler.LAVANDE); tete.addView(info);
-        cherche = new EditText(this); cherche.setHint("Chercher un nom"); cherche.setTextSize(22); cherche.setSingleLine(); cherche.setTextColor(Color.WHITE); cherche.setHintTextColor(0xffb9a6d6); tete.addView(cherche);
+        cherche = new EditText(this); cherche.setHint("Chercher un nom"); cherche.setTextSize(22); cherche.setSingleLine(); cherche.setTextColor(Color.WHITE); cherche.setHintTextColor(0xffe6dbff); tete.addView(cherche);
         vue = new ListView(this); vue.setBackgroundColor(Appeler.NUIT); vue.setPadding(dp(18), dp(24), dp(18), dp(24)); vue.setClipToPadding(false); vue.setFitsSystemWindows(true);
         vue.addHeaderView(tete, null, false); vue.setItemsCanFocus(true);
         vue.setOnItemClickListener((p, v, i, id) -> { Object o = p.getItemAtPosition(i); if (o instanceof Personnes.Contact) mode((Personnes.Contact) o); });
@@ -96,7 +96,7 @@ public class Choix extends Activity {
         choisis.removeAllViews();
         for (int i = 0; i < liste.size(); i++) {
             final int n = i; Personnes.Personne p = liste.get(i);
-            Button b = new Button(this); b.setAllCaps(false); b.setTextSize(20); b.setText(p.nom + "\n" + p.detail() + (p.photo.isEmpty() ? ", sans photo" : "")); b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            Button b = new Button(this); b.setAllCaps(false); b.setTextSize(20); b.setTextColor(Color.WHITE); b.setBackground(Reglage.contour(this)); b.setPadding(dp(18), dp(14), dp(18), dp(14)); b.setText(p.nom + "\n" + p.detail() + (p.photo.isEmpty() ? ", sans photo" : "")); b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             b.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle(p.nom).setItems(new String[]{"Choisir une photo", "Changer le nom affiché", "Mettre en premier", "Retirer"}, (d, k) -> {
                 if (k == 0) { photoDe = n; try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), 7); } catch (RuntimeException x) { photoDe = -1; } }
                 else if (k == 1) nom(p);

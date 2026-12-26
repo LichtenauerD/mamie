@@ -13,13 +13,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-512.png">
 <link rel="apple-touch-icon" href="icone-512.png">
-<meta name="theme-color" content="#1d0b36">
+<meta name="theme-color" content="#5a1fb0">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@700&family=Playfair+Display:wght@700&display=swap">
 <style>
-/* Texte blanc très gras sur violets profonds : contraste supérieur à 7 partout, texte jamais sous 20px. Une couleur par tâche, la même que le widget */
+/* Un seul fond, le violet que mamie lit le mieux (planche de test, cadre C). Jamais plus foncé. Texte blanc très gras, contours blancs, texte jamais sous 20px */
 @font-face{font-family:AHN;src:url(polices/titre.woff2) format("woff2");font-weight:700 900;font-display:swap}
 @font-face{font-family:AHN;src:url(polices/texte.woff2) format("woff2");font-weight:100 600;font-display:swap}
-:root{color-scheme:dark;--fond:#1d0b36;--texte:#fff;--nuit:#1d0b36;--lavande:#dcc8ff;--violet:#bda0ff;--lilas:#f6cfff;--gris:#3a1d63;--c1:#5a1fb0;--c2:#272a94;--c3:#8c1560;--c4:#7b1fa2}
+:root{color-scheme:dark;--fond:#5a1fb0;--texte:#fff;--nuit:#5a1fb0;--lavande:#dcc8ff;--violet:#bda0ff;--lilas:#f6cfff;--gris:#5a1fb0;--c1:#5a1fb0;--c2:#5a1fb0;--c3:#5a1fb0;--c4:#5a1fb0}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fond);color:var(--texte);font:600 22px/1.4 AHN,"Atkinson Hyperlegible",Verdana,sans-serif;-webkit-text-size-adjust:100%}
@@ -39,7 +39,7 @@ button:focus-visible,.b:focus-within,input:focus-visible,a:focus-visible{outline
 .bleu{background:var(--c4)}
 .petit{background:none;border:0;color:#fff;font-weight:600;font-size:20px;min-height:56px;padding:8px;text-decoration:underline}
 label.b{position:relative}label.b input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
-.champ{display:grid;gap:8px;font-size:24px}.champ input,.champ select{font:inherit;font-size:28px;padding:16px;border-radius:14px;border:3px solid #fff;background:#12061f;color:#fff;width:100%}select{appearance:none}
+.champ{display:grid;gap:8px;font-size:24px}.champ input,.champ select{font:inherit;font-size:28px;padding:16px;border-radius:14px;border:3px solid #fff;background:#5a1fb0;color:#fff;width:100%}select{appearance:none}input::placeholder{color:#fff;opacity:.8}
 #visages{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
 .visage{padding:0 0 14px;flex-direction:column;overflow:hidden;gap:10px;font-size:32px;justify-content:flex-start;overflow-wrap:anywhere}
 .visage img,.visage b{color:var(--c1);width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;font-size:96px;background:#fff}
@@ -56,9 +56,9 @@ label.b{position:relative}label.b input{position:absolute;inset:0;opacity:0;widt
 #busVue{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - max(18px,env(safe-area-inset-top)) - 16px)}
 .barre{display:flex;align-items:center;gap:16px}.barre .retour{flex:none;align-self:center}.barre h2{font-size:25px}
 #trois{flex:1;display:grid;grid-auto-rows:minmax(min-content,1fr);gap:12px}#trois>div{background:var(--gris);border-radius:20px;padding:6px 18px;display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;column-gap:16px;overflow:hidden}
-#trois>div{border:3px solid var(--violet)}#trois>div:first-child{background:var(--c1);border:5px solid #fff}#trois b{font-family:Roboto,Arial,sans-serif;font-weight:900;font-size:min(22vw,11.5dvh,var(--h,99em));line-height:1.05;white-space:nowrap}
+#trois>div{border:3px solid var(--violet)}#trois>div:first-child{border:8px solid #fff}#trois b{font-family:Roboto,Arial,sans-serif;font-weight:900;font-size:min(22vw,11.5dvh,var(--h,99em));line-height:1.05;white-space:nowrap}
 #trois span{font-size:min(7.2vw,31px);font-weight:800;line-height:1.1;text-align:right}#trois small{grid-column:1/-1;font-size:min(6.4vw,26px);line-height:1.2}
-#busBoutons button,#depuis button{min-height:64px;padding:6px}#depuis button{flex-direction:column;gap:0;font-size:min(6.6vw,30px)}#depuis small{font-size:20px;font-weight:600}#depuis button:not(.sec){border-width:6px}#depuis .sec{background:var(--fond);border:3px solid var(--violet)}#busReste{font-size:23px;line-height:1.2}#busReste b{text-decoration:underline}
+#busBoutons button,#depuis button{min-height:64px;padding:6px}#depuis button{flex-direction:column;gap:0;font-size:min(6.6vw,30px)}#depuis small{font-size:20px;font-weight:600}#depuis button:not(.sec){border-width:8px}#depuis button:not(.sec)::before{content:'Départ :';font-size:20px;font-weight:600}#depuis .sec{border:3px solid var(--violet)}#busReste{font-size:23px;line-height:1.2}#busReste b{text-decoration:underline}
 .lilas{background:var(--c3)}#bus .gros,#rentrer .gros{min-height:104px;font-size:38px;gap:4px;padding:10px 16px;line-height:1.1}#bus .blanc{font-size:32px;min-height:84px;flex:.6}#bus,#rentrer{gap:13px}
 /* Tablette */
 @media(min-width:700px){body{font-size:27px}main{max-width:1240px;padding-inline:36px;gap:24px}h1{font-size:60px}h2{font-size:46px}button,.b{font-size:36px;min-height:104px}.gros{font-size:60px}.retour{font-size:32px;min-height:76px}.petit{font-size:25px}

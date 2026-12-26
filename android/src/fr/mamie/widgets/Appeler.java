@@ -11,7 +11,7 @@ import java.util.List;
 
 /** L'écran de mamie : de grands visages. Un seul toucher lance l'appel. */
 public class Appeler extends Activity {
-    static final int NUIT = 0xff1d0b36, LAVANDE = 0xffdcc8ff, VIOLET = 0xff5a1fb0;
+    static final int NUIT = 0xff5a1fb0, LAVANDE = 0xffdcc8ff, VIOLET = 0xff5a1fb0;
     private Typeface gras;
     private long dernier = -10000;
 
