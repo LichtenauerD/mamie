@@ -1,4 +1,5 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bouton" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="10dp" android:background="@drawable/fond_photos" android:contentDescription="Tri photos">
-  <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3" android:scaleType="fitCenter" android:src="@drawable/ic_photos"/>
-  <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2" android:gravity="center" android:maxLines="1" android:text="Tri photos" android:textStyle="bold" android:textColor="#1d0b36" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="56sp" android:autoSizeStepGranularity="1sp"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bouton" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="12dp" android:background="@drawable/fond_photos" android:contentDescription="Tri photos">
+  <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="5" android:scaleType="fitCenter" android:src="@drawable/ic_photos"/>
+  <!-- Mot dessiné : reste gras quelle que soit la police du téléphone -->
+  <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" android:layout_marginTop="4dp" android:scaleType="fitCenter" android:src="@drawable/mot_photos"/>
 </LinearLayout>

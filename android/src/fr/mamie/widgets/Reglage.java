@@ -10,7 +10,7 @@ import android.widget.*;
 /** Écran pour Dorian : autorisation des contacts, puis pose des widgets un par un. */
 public class Reglage extends Activity {
     private Button contacts;
-    private final int nuit = 0xff1d0b36, lavande = 0xffdcc8ff;
+    private final int nuit = 0xff1d0b36, violet = 0xff5a1fb0;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -48,8 +48,8 @@ public class Reglage extends Activity {
     }
     private Button bouton(LinearLayout l, String t, Runnable r) {
         Button v = new Button(this);
-        v.setText(t); v.setAllCaps(false); v.setTextSize(22); v.setTextColor(nuit);
-        v.setBackgroundTintList(android.content.res.ColorStateList.valueOf(lavande));
+        v.setText(t); v.setAllCaps(false); v.setTextSize(22); v.setTextColor(0xffffffff);
+        v.setBackgroundTintList(android.content.res.ColorStateList.valueOf(violet));
         v.setMinHeight((int) (68 * getResources().getDisplayMetrics().density));
         v.setOnClickListener(x -> r.run());
         l.addView(v, new LinearLayout.LayoutParams(-1, -2));

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mamie</title>
 <!-- Le navigateur bloque tout envoi de données ailleurs que vers le service qui résume les papiers scannés -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.groq.com https://api.mistral.ai; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.groq.com https://api.mistral.ai; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mamie">
@@ -16,31 +16,33 @@
 <meta name="theme-color" content="#1d0b36">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@700&family=Playfair+Display:wght@700&display=swap">
 <style>
-/* Aubergine très sombre + aplats lavande : contraste supérieur à 7 partout, texte jamais sous 20px */
-:root{color-scheme:dark;--fond:#1d0b36;--texte:#fff;--nuit:#1d0b36;--lavande:#dcc8ff;--violet:#bda0ff;--lilas:#f6cfff;--gris:#3a1d63}
+/* Texte blanc très gras sur violets profonds : contraste supérieur à 7 partout, texte jamais sous 20px. Une couleur par tâche, la même que le widget */
+@font-face{font-family:AHN;src:url(polices/titre.woff2) format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:AHN;src:url(polices/texte.woff2) format("woff2");font-weight:100 600;font-display:swap}
+:root{color-scheme:dark;--fond:#1d0b36;--texte:#fff;--nuit:#1d0b36;--lavande:#dcc8ff;--violet:#bda0ff;--lilas:#f6cfff;--gris:#3a1d63;--c1:#5a1fb0;--c2:#272a94;--c3:#8c1560;--c4:#7b1fa2}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--fond);color:var(--texte);font:400 22px/1.4 "Atkinson Hyperlegible",Verdana,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--texte);font:600 22px/1.4 AHN,"Atkinson Hyperlegible",Verdana,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:900px;margin:auto;min-height:100dvh;padding:max(18px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
-h1,h2{margin:0;line-height:1.1;font-size:42px}h2{font-size:32px}p{margin:0}
-button,.b{font:700 28px/1.15 "Atkinson Hyperlegible",Verdana,sans-serif;color:var(--nuit);background:var(--lavande);border:0;border-radius:18px;padding:20px;min-height:84px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:16px;text-align:center;text-decoration:none;touch-action:manipulation}
+h1,h2,b{font-weight:800}h1,h2{margin:0;line-height:1.1;font-size:42px}h2{font-size:32px}p{margin:0}
+button,.b{font:800 28px/1.15 AHN,"Atkinson Hyperlegible",Verdana,sans-serif;color:#fff;background:var(--c1);border:4px solid #fff;border-radius:18px;padding:20px;min-height:84px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:16px;text-align:center;text-decoration:none;touch-action:manipulation}
 .sec{background:var(--gris);color:#fff;border:3px solid #fff}
 button:focus-visible,.b:focus-within,input:focus-visible,a:focus-visible{outline:6px solid #fff;outline-offset:3px}
 .retour{background:none;color:#fff;border:3px solid #fff;width:auto;align-self:flex-start;min-height:64px;padding:10px 24px;font-size:26px}
 .gros{flex:1;min-height:190px;font-size:46px;flex-direction:column}
 .gros svg{width:88px;height:88px}
 #accueil .gros{min-height:130px;flex-direction:row;justify-content:flex-start;font-size:42px;gap:20px;padding:14px 24px;text-align:left}#accueil .gros svg{width:64px;height:64px;flex:none}
-.blanc{background:#fff}.orange{background:var(--lilas)}
+.blanc{background:var(--c2)}.orange{background:var(--c3)}
 .dans{font-size:40px;font-weight:700;line-height:1.15}
 .fiche{display:grid;gap:14px;font-size:27px}.fiche b{font-size:32px}.info{border:3px solid #fff;border-radius:18px;padding:16px 18px}
-.alerte{background:#fff;color:var(--nuit);border-radius:18px;padding:16px 18px;font-weight:700;font-size:25px}
-.bleu{background:var(--violet)}
-.petit{background:none;color:var(--lavande);font-weight:400;font-size:20px;min-height:56px;padding:8px;text-decoration:underline}
+.alerte{background:var(--c3);color:#fff;border:4px solid #fff;border-radius:18px;padding:16px 18px;font-weight:700;font-size:25px}
+.bleu{background:var(--c4)}
+.petit{background:none;border:0;color:#fff;font-weight:600;font-size:20px;min-height:56px;padding:8px;text-decoration:underline}
 label.b{position:relative}label.b input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
 .champ{display:grid;gap:8px;font-size:24px}.champ input,.champ select{font:inherit;font-size:28px;padding:16px;border-radius:14px;border:3px solid #fff;background:#12061f;color:#fff;width:100%}select{appearance:none}
 #visages{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
 .visage{padding:0 0 14px;flex-direction:column;overflow:hidden;gap:10px;font-size:32px;justify-content:flex-start;overflow-wrap:anywhere}
-.visage img,.visage b{width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;font-size:96px;background:#fff}
+.visage img,.visage b{color:var(--c1);width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;font-size:96px;background:#fff}
 #barre{height:44px;border:3px solid #fff;border-radius:14px;overflow:hidden}#barre i{display:block;height:100%;width:0;background:var(--lavande)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #cadres{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}#cadres button{padding:0 0 12px;flex-direction:column;gap:10px;font-size:25px;overflow:hidden}#cadres canvas{width:100%;display:block}
@@ -48,16 +50,16 @@ label.b{position:relative}label.b input{position:absolute;inset:0;opacity:0;widt
 #grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 #grille button{padding:0;flex-direction:column;gap:0;overflow:hidden;font-size:22px;background:var(--gris);color:#fff;border:3px solid var(--violet);justify-content:flex-start}
 #grille img{width:100%;aspect-ratio:1;object-fit:cover}#grille span{padding:10px}
-#grille .oui{background:var(--lavande);color:var(--nuit);border-color:var(--lavande)}
+#grille .oui{background:var(--c1);border:7px solid #fff}
 .entete{display:flex;justify-content:space-between;align-items:center;gap:12px}.entete svg{height:74px;flex:none}
 /* Heures en Roboto : le zéro barré d'Atkinson peut se lire comme un 8 */
 #busVue{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - max(18px,env(safe-area-inset-top)) - 16px)}
 .barre{display:flex;align-items:center;gap:16px}.barre .retour{flex:none;align-self:center}.barre h2{font-size:25px}
 #trois{flex:1;display:grid;grid-auto-rows:minmax(min-content,1fr);gap:12px}#trois>div{background:var(--gris);border-radius:20px;padding:6px 18px;display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;column-gap:16px;overflow:hidden}
-#trois>div:first-child{background:var(--lavande);color:var(--nuit)}#trois b{font-family:Roboto,Arial,sans-serif;font-size:min(22vw,11.5dvh,var(--h,99em));line-height:1.05;white-space:nowrap}
-#trois span{font-size:min(7.2vw,31px);font-weight:700;line-height:1.1;text-align:right}#trois small{grid-column:1/-1;font-size:min(6.4vw,26px);line-height:1.2}
-#busBoutons button,#depuis button{min-height:64px;padding:6px}#depuis button{flex-direction:column;gap:0;font-size:min(6.6vw,30px)}#depuis small{font-size:20px;font-weight:400}#busReste{font-size:23px;line-height:1.2}#busReste b{color:var(--lavande)}
-.lilas{background:var(--lilas)}#bus .gros,#rentrer .gros{min-height:104px;font-size:38px;gap:4px;padding:10px 16px;line-height:1.1}#bus .blanc{font-size:32px;min-height:84px;flex:.6}#bus,#rentrer{gap:13px}
+#trois>div{border:3px solid var(--violet)}#trois>div:first-child{background:var(--c1);border:5px solid #fff}#trois b{font-family:Roboto,Arial,sans-serif;font-weight:900;font-size:min(22vw,11.5dvh,var(--h,99em));line-height:1.05;white-space:nowrap}
+#trois span{font-size:min(7.2vw,31px);font-weight:800;line-height:1.1;text-align:right}#trois small{grid-column:1/-1;font-size:min(6.4vw,26px);line-height:1.2}
+#busBoutons button,#depuis button{min-height:64px;padding:6px}#depuis button{flex-direction:column;gap:0;font-size:min(6.6vw,30px)}#depuis small{font-size:20px;font-weight:600}#depuis button:not(.sec){border-width:6px}#depuis .sec{background:var(--fond);border:3px solid var(--violet)}#busReste{font-size:23px;line-height:1.2}#busReste b{text-decoration:underline}
+.lilas{background:var(--c3)}#bus .gros,#rentrer .gros{min-height:104px;font-size:38px;gap:4px;padding:10px 16px;line-height:1.1}#bus .blanc{font-size:32px;min-height:84px;flex:.6}#bus,#rentrer{gap:13px}
 /* Tablette */
 @media(min-width:700px){body{font-size:27px}main{max-width:1240px;padding-inline:36px;gap:24px}h1{font-size:60px}h2{font-size:46px}button,.b{font-size:36px;min-height:104px}.gros{font-size:60px}.retour{font-size:32px;min-height:76px}.petit{font-size:25px}
 #accueil{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr 1fr}#accueil .entete{grid-column:1/-1}#accueil .gros{flex-direction:column;justify-content:center;text-align:center;font-size:56px}#accueil .gros svg{width:120px;height:120px}.entete svg{height:110px}
@@ -322,7 +324,7 @@ function dessineBus(){
   dit($('busVide'),aucun?'Pas de bus aujourd\'hui.':ville&&!sert(trajet)&&sert(autre)?`Aujourd'hui, les bus partent de ${autre==='retour_halles'?'l\'arrêt Les Halles':'l\'arrêt République'}.`:'');
   $('trois').replaceChildren(...l.map(y=>{
     const d=document.createElement('div'),h=document.createElement('b'),t=document.createElement('span'),n=document.createElement('small');
-    h.textContent=court(y.t);t.textContent=jourTxt(y.t)||attenteTxt(minutes(y.t)).replace(' minutes','\u00a0min').replace(' h ','\u00a0h\u00a0');n.textContent=`${y.ligne} ${y.dir}`+(y.monte!==x.monte?`, arrêt ${y.monte}`:'');d.append(h,t,n);return d}));
+    h.textContent=court(y.t);t.textContent=jourTxt(y.t)||attenteTxt(minutes(y.t)).replace(' minutes','\u00a0min').replace(' h ','\u00a0h\u00a0');n.textContent=`${y.ligne} ${y.dir.replace(' Pont de Paris','')}`+(y.monte!==x.monte?`, arrêt ${y.monte}`:'');d.append(h,t,n);return d}));
   $('busArret').textContent=x.monte==='Les Halles Pont de Paris'?x.monte+' (quai Sébastopol)':x.monte;$('busDescente').textContent=x.descend;
   $('busProchain').hidden=!rangBus;$('busApres').hidden=!!rangBus||departs.length<=3;
 }
