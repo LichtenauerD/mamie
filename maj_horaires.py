@@ -6,6 +6,7 @@ URL = "https://opendata.cts-strasbourg.eu/google_transit.zip"
 MAISON = "Lerchenberg"
 VILLE = ["Les Halles Pont de Paris", "République"]  # République pendant le Marché de Noël
 COMMERCES = ["Boulevard des Enseignes"]
+GARE = ["Hoenheim Gare"]
 LIGNES = {"C9"}  # la 76 part d'un autre arrêt en ville, on garde une seule ligne
 
 brut = open(sys.argv[1], "rb").read() if len(sys.argv) > 1 else urllib.request.urlopen(URL, timeout=90).read()
@@ -30,7 +31,7 @@ for tid, ps in passages.items():
     ps.sort(); rang = {p[1]: i for i, p in enumerate(ps)}
     if MAISON not in rang: continue
     m, t = rang[MAISON], trips[tid]
-    for cle, lieux in (("ville", VILLE), ("commerces", COMMERCES)):
+    for cle, lieux in (("ville", VILLE), ("commerces", COMMERCES), ("gare", GARE)):
         for l in lieux:
             if l not in rang: continue
             a, b, sens = (m, rang[l], "aller_") if rang[l] > m else (rang[l], m, "retour_")

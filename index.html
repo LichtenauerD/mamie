@@ -57,12 +57,13 @@ label.b{position:relative}label.b input{position:absolute;inset:0;opacity:0;widt
 #trois>div:first-child{background:var(--lavande);color:var(--nuit)}#trois b{font-family:Roboto,Arial,sans-serif;font-size:min(22vw,11.5dvh);line-height:1.05;white-space:nowrap}
 #trois span{font-size:min(7.2vw,31px);font-weight:700;line-height:1.1;text-align:right}#trois small{grid-column:1/-1;font-size:min(6.4vw,26px);line-height:1.2}
 #busBoutons button{min-height:68px;padding:8px}
+.lilas{background:var(--lilas)}#bus .gros,#rentrer .gros{min-height:104px;font-size:38px;gap:4px;padding:10px 16px;line-height:1.1}#bus .blanc{font-size:32px;min-height:84px;flex:.6}#bus,#rentrer{gap:13px}
 /* Tablette */
 @media(min-width:700px){body{font-size:27px}main{max-width:1240px;padding-inline:36px;gap:24px}h1{font-size:60px}h2{font-size:46px}button,.b{font-size:36px;min-height:104px}.gros{font-size:60px}.retour{font-size:32px;min-height:76px}.petit{font-size:25px}
 #accueil{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr 1fr}#accueil .entete{grid-column:1/-1}#accueil .gros{flex-direction:column;justify-content:center;text-align:center;font-size:56px}#accueil .gros svg{width:120px;height:120px}.entete svg{height:110px}
-.gros span{font-size:34px!important}#bus .blanc{font-size:50px!important}#visages{grid-template-columns:repeat(auto-fit,minmax(230px,300px))}.visage{font-size:42px}#grille{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.gros span{font-size:34px!important}#bus .gros,#rentrer .gros{font-size:54px}#bus .blanc{font-size:44px}#visages{grid-template-columns:repeat(auto-fit,minmax(230px,300px))}.visage{font-size:42px}#grille{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .dans{font-size:54px}.fiche{font-size:34px}.fiche b{font-size:42px}.barre h2{font-size:42px}#trois b{font-size:min(17vw,14dvh)}#trois span{font-size:46px}#trois small{font-size:38px}.champ{font-size:30px}.champ input,.champ select{font-size:34px}#cadres{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}#cadres button{font-size:32px}}
-@media(min-width:1000px) and (orientation:landscape){#bus,#rentrer{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr auto}#bus .retour,#rentrer .retour{justify-self:start}#bus>:not(.gros),#rentrer>:not(.gros),#bus>.blanc{grid-column:1/-1}}
+@media(min-width:1000px) and (orientation:landscape){#bus,#rentrer{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto auto 1fr auto}#bus .gros,#rentrer .gros{font-size:48px}#bus .retour,#rentrer .retour{justify-self:start}#bus>:not(.gros),#rentrer>:not(.gros),#bus>.blanc{grid-column:1/-1}}
 button:disabled{opacity:.6}
 @media(max-width:380px){button,.b{font-size:24px;padding:14px}h1{font-size:36px}.gros{font-size:38px}}
 </style>
@@ -111,9 +112,10 @@ button:disabled{opacity:.6}
   <button class="retour" data-va="accueil">Retour</button>
   <h1>Où aller ?</h1>
   <p>Départ de l'arrêt Lerchenberg</p>
-  <button class="gros" data-trajet="aller_ville" style="min-height:150px">Strasbourg centre</button>
-  <button class="gros bleu" data-trajet="aller_commerces" style="min-height:150px">Vendenheim<span style="font-size:26px">Carrefour, Shopping Promenade</span></button>
-  <button class="gros blanc" data-va="rentrer" style="min-height:110px;font-size:36px">Rentrer à la maison</button>
+  <button class="gros" data-trajet="aller_ville" >Strasbourg centre</button>
+  <button class="gros bleu" data-trajet="aller_commerces" >Vendenheim<span style="font-size:26px">Carrefour, Shopping Promenade</span></button>
+  <button class="gros lilas" data-trajet="aller_gare" >Hoenheim Gare</button>
+  <button class="gros blanc" data-va="rentrer" >Rentrer à la maison</button>
 </main>
 
 <main id="rentrer" hidden>
@@ -122,6 +124,7 @@ button:disabled{opacity:.6}
   <p>D'où partez-vous ?</p>
   <button class="gros" data-trajet="retour_ville">De Strasbourg</button>
   <button class="gros bleu" data-trajet="retour_commerces">De Vendenheim<span style="font-size:26px">Carrefour, Shopping Promenade</span></button>
+  <button class="gros lilas" data-trajet="retour_gare">De Hoenheim Gare</button>
 </main>
 
 <main id="horaire" hidden>
@@ -273,7 +276,7 @@ function parle(t){try{if(NATIF){NATIF.parle(t);return}tais();const u=new SpeechS
 
 /* ---------- Bus ---------- */
 let H=null,trajet='',departs=[],rangBus=0;
-const TITRES={aller_ville:'Vers Strasbourg centre',aller_commerces:'Vers Vendenheim',retour_ville:'Rentrer de Strasbourg',retour_commerces:'Rentrer de Vendenheim'};
+const TITRES={aller_ville:'Vers Strasbourg centre',aller_commerces:'Vers Vendenheim',aller_gare:'Vers Hoenheim Gare',retour_ville:'Rentrer de Strasbourg',retour_gare:'Rentrer de Hoenheim',retour_commerces:'Rentrer de Vendenheim'};
 try{H=JSON.parse(localStorage.getItem('mamie-bus'))}catch{}
 async function chargeBus(){
   try{const r=await fetch('horaires.json',{cache:'no-cache'});if(!r.ok)throw 0;const j=await r.json();if(!j.jours)throw 0;H=j;try{localStorage.setItem('mamie-bus',JSON.stringify(j))}catch{}}catch{}
